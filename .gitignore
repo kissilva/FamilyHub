@@ -1,11 +1,7 @@
 node_modules/
 .next/
-dist/
 out/
 build/
-flutter_app/build/
-flutter_app/.dart_tool/
-flutter_app/ios/Pods/
 .DS_Store
 *.pem
 npm-debug.log*
