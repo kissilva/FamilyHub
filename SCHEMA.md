@@ -1,0 +1,25 @@
+# Datos, interfaces e IA
+
+## Persistencia
+- **Local:** `src/lib/storage.ts` guarda el objeto completo `FamilyState` bajo `nucleo_familiar_state_v4` en IndexedDB (`nucleo_familiar_offline_db`, store `kv_store`) y lo respalda en `localStorage`. Al migrar desde claves v1–v3, normaliza el estado y lo copia a IndexedDB.
+- **Supabase:** con `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` se habilita autenticación y sincronización. El estado local se mantiene; el estado cloud sincroniza cuando hay sesión y familia vinculada. `family_sync_state.state_json` almacena el `FamilyState` completo como JSONB. La biblioteca también puede leer `mastery.parenting_reading_view` en modo de solo lectura.
+- **Esquema `nucleo_familiar`** (definido en `supabase/schema.sql`):
+  - `families`: nombre, código de invitación y creador.
+  - `family_members`: vínculo entre familia y usuario autenticado, rol y nombre visible.
+  - `family_sync_state`: un estado JSONB por familia, autor y fecha de actualización.
+  - RPC `create_family_and_join` y `join_family_by_code` para crear/unirse a familias.
+- **RLS:** el SQL activa RLS en las tres tablas y define políticas para acceso autenticado de miembros; las funciones auxiliares verifican membresía. Revoca acceso de `anon`/`public` y concede permisos de tabla a `authenticated` y `service_role`. Esto describe el esquema versionado; no confirma el estado de despliegue remoto.
+
+## Interfaces principales
+Definiciones en `src/types/family.ts`; `FamilyState` es el estado agregado persistido.
+- **Dashboard:** `FamilyState`, `ChildProfile`, `ChildHealthProfile`.
+- **Asesor Situacional:** `AdvisorConsultation`, `AdvisorStructuredResponse`, `AdvisorContext`.
+- **Bitácora:** `JournalEntry`, `JournalCategory`, `ParentAuthor`.
+- **Manual Vivo:** `ManualSection`, `ManualSectionSlug`.
+- **Bienestar Animal:** `Pet`, `PetHealthLog`, `PetClinicalTimeline`, `PetClinicalAlert`, `PetPendingCheck`.
+- **Revisión Trimestral:** `QuarterlyReview`, `QuarterlyReviewItem`, `ReviewPillar`.
+
+## Gemini
+- Las funciones API del servidor son `api/advisor.ts` (`POST /api/advisor`) y `api/analyze-patterns.ts` (`POST /api/analyze-patterns`); las consumen las páginas de asesor y bitácora.
+- Modelo: `GEMINI_MODEL`, con valor predeterminado `gemini-2.5-flash`.
+- La clave `GEMINI_API_KEY` se lee de `process.env` en los endpoints; no usa prefijo `VITE_`. Si falta la clave, la API responde con error o no hay texto generado, usan resultados de respaldo; las respuestas exitosas identifican `sourceMode` como `fallback` o `gemini`. Las excepciones no controladas devuelven HTTP 500.

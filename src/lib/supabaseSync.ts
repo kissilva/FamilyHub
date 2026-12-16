@@ -1,4 +1,4 @@
-import { FamilyState } from "@/types/family";
+import type { FamilyLibraryItem, FamilyState } from "@/types/family";
 import { getSupabaseClient } from "./supabase";
 
 export interface SupabaseSyncSession {
@@ -6,6 +6,21 @@ export interface SupabaseSyncSession {
   email: string;
   familyId: string | null;
   displayName: string | null;
+}
+
+export interface MasteryReadingRow {
+  id: string;
+  title: string;
+  author: string | null;
+  area: string | null;
+  format: string | null;
+  category: string | null;
+  status: string | null;
+  reason: string | null;
+  action: string | null;
+  total_minutes: number | null;
+  sessions_count: number | null;
+  last_session_note: string | null;
 }
 
 export async function getCurrentSyncSession(): Promise<SupabaseSyncSession | null> {
@@ -28,8 +43,8 @@ export async function getCurrentSyncSession(): Promise<SupabaseSyncSession | nul
   return {
     userId: session.user.id,
     email: session.user.email || "",
-    familyId: membership?.family_id ?? null,
-    displayName: membership?.display_name ?? null,
+    familyId: (membership?.family_id as string | undefined) ?? null,
+    displayName: (membership?.display_name as string | undefined) ?? null,
   };
 }
 
@@ -68,7 +83,7 @@ export async function createCloudFamily(
   });
 
   if (error) throw error;
-  return data as string;
+  return String(data);
 }
 
 export async function joinCloudFamily(
@@ -84,7 +99,7 @@ export async function joinCloudFamily(
   });
 
   if (error) throw error;
-  return data as string;
+  return String(data);
 }
 
 export async function pullCloudFamilyState(
@@ -123,5 +138,69 @@ export async function pushCloudFamilyState(
 
   if (error) {
     console.error("Error pushing state to Supabase:", error.message);
+  }
+}
+
+/**
+ * Lectura federada en solo lectura desde mastery.parenting_reading_view
+ * Sin duplicar inventarios en nucleo_familiar.
+ */
+export async function fetchFederatedParentingReading(): Promise<{
+  items: FamilyLibraryItem[];
+  source: "mastery" | "offline_fallback";
+}> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return { items: [], source: "offline_fallback" };
+
+  try {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (!session) return { items: [], source: "offline_fallback" };
+
+    const { data, error } = await supabase
+      .schema("mastery")
+      .from("parenting_reading_view")
+      .select(
+        "id, title, author, area, format, category, status, reason, action, total_minutes, sessions_count, last_session_note"
+      )
+      .order("updated_at", { ascending: false });
+
+    if (error || !data || data.length === 0) {
+      return { items: [], source: "offline_fallback" };
+    }
+
+    const mapped: FamilyLibraryItem[] = (data as MasteryReadingRow[]).map((row) => {
+      const fmt = (row.format || "").toLowerCase();
+      const isMovie =
+        fmt.includes("movie") || fmt.includes("pel") || fmt.includes("video");
+      const rawStatus = (row.status || "").toLowerCase();
+      const status: FamilyLibraryItem["status"] =
+        rawStatus.includes("done") ||
+        rawStatus.includes("complet") ||
+        rawStatus.includes("leido") ||
+        rawStatus.includes("leído")
+          ? "completado"
+          : rawStatus.includes("progress") ||
+              rawStatus.includes("curso") ||
+              rawStatus.includes("reading")
+            ? "en_curso"
+            : "por_leer";
+
+      return {
+        id: `mastery-${row.id}`,
+        kind: isMovie ? "movie" : "book",
+        stageOrCategory: row.category || row.area || "Mastery Hub · Crianza",
+        title: row.title,
+        authorOrDirector: row.author ?? undefined,
+        discussionPrompt: row.reason ?? row.action ?? undefined,
+        status,
+        personalNote: row.last_session_note ?? undefined,
+      };
+    });
+
+    return { items: mapped, source: "mastery" };
+  } catch {
+    return { items: [], source: "offline_fallback" };
   }
 }

@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { calculateExactAge, calculateSecondBabyStatus } from "../lib/age";
+import { normalizeFamilyState } from "../lib/storage";
+import { INITIAL_FAMILY_STATE } from "../data/initialData";
+import App from "../App";
+
+describe("Cálculos evolutivos y estado inicial", () => {
+  it("calcula la edad exacta de Mariana (2025-01-29)", () => {
+    const result = calculateExactAge("2025-01-29", new Date("2026-12-13T12:00:00Z"));
+    expect(result.years).toBe(1);
+    expect(result.months).toBe(10);
+    expect(result.totalMonths).toBe(22);
+    expect(result.formattedFull).toContain("1 año");
+  });
+
+  it("calcula semana gestacional y tamaño fetal para Segundo Bebé", () => {
+    const secondBaby = {
+      ...INITIAL_FAMILY_STATE.children[1],
+      status: "expecting" as const,
+      dueDate: "2027-04-15",
+    };
+    const status = calculateSecondBabyStatus(
+      secondBaby,
+      new Date("2026-12-13T12:00:00Z")
+    );
+    expect(status.mode).toBe("countdown");
+    expect(status.gestationalWeeks).toBeGreaterThanOrEqual(20);
+    expect(status.gestationalWeeks).toBeLessThanOrEqual(25);
+    expect(status.trimester).toBe(2);
+    expect(status.weekInfo).toBeDefined();
+    expect(status.weekInfo?.sizeComparison).toBeTruthy();
+  });
+
+  it("preserva los 16 pendientes clínicos de mascotas y reinicia rutinas diarias al cambiar de día", () => {
+    const outdatedState = {
+      ...INITIAL_FAMILY_STATE,
+      routines: {
+        ...INITIAL_FAMILY_STATE.routines,
+        lastDailyResetDate: "2020-01-01",
+        dailyHabits: INITIAL_FAMILY_STATE.routines.dailyHabits.map((h) => ({
+          ...h,
+          completed: true,
+        })),
+      },
+    };
+
+    const normalized = normalizeFamilyState(outdatedState);
+    const pendingCount = normalized.pets.reduce(
+      (sum, pet) => sum + (pet.pendingChecks?.length ?? 0),
+      0
+    );
+    expect(pendingCount).toBe(16);
+    expect(
+      normalized.routines.dailyHabits.every((h) => h.completed === false)
+    ).toBe(true);
+  });
+});
+
+describe("App PWA Núcleo Familiar", () => {
+  it("renderiza el dashboard familiar con Mariana, Segundo Bebé y las 3 mascotas", () => {
+    render(<App />);
+    expect(screen.getAllByText(/Núcleo Familiar/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Mariana/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Mara/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Arya/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Micaela/i).length).toBeGreaterThan(0);
+  });
+});

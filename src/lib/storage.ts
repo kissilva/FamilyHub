@@ -1,10 +1,14 @@
 import { INITIAL_FAMILY_STATE } from "@/data/initialData";
-import { ChildProfile, FamilyState, ManualSection, Pet } from "@/types/family";
+import type { ChildProfile, FamilyState, ManualSection, Pet } from "@/types/family";
+import { idbDelete, idbGet, idbSet } from "./idb";
 import { isSupabaseConfigured } from "./supabase";
 
-const STORAGE_KEY = "nucleo_familiar_state_v3";
-const PREV_STORAGE_KEY = "nucleo_familiar_state_v2";
-const LEGACY_STORAGE_KEY = "nucleo_familiar_state_v1";
+const STORAGE_KEY = "nucleo_familiar_state_v4";
+const LEGACY_KEYS = [
+  "nucleo_familiar_state_v3",
+  "nucleo_familiar_state_v2",
+  "nucleo_familiar_state_v1",
+];
 
 export type PersistenceMode = "supabase" | "local";
 
@@ -12,135 +16,130 @@ export function getPersistenceMode(): PersistenceMode {
   return isSupabaseConfigured ? "supabase" : "local";
 }
 
-function mergePetsWithClinicalDefaults(savedPets?: Partial<Pet>[]): Pet[] {
-  if (!savedPets || savedPets.length === 0) {
-    return INITIAL_FAMILY_STATE.pets;
-  }
-
-  return INITIAL_FAMILY_STATE.pets.map((defaultPet) => {
-    const existing = savedPets.find((p) => p.id === defaultPet.id);
-    if (!existing) return defaultPet;
-
-    const hasNewClinicalSchema =
+function mergePets(savedPets?: Partial<Pet>[]): Pet[] {
+  if (!savedPets || savedPets.length === 0) return INITIAL_FAMILY_STATE.pets;
+  return INITIAL_FAMILY_STATE.pets.map((def) => {
+    const existing = savedPets.find((p) => p.id === def.id);
+    if (!existing) return def;
+    const hasClinical =
       Array.isArray(existing.clinicalTimeline) &&
       existing.clinicalTimeline.length > 0 &&
       Array.isArray(existing.pendingChecks) &&
-      existing.pendingChecks.length > 0 &&
-      Array.isArray(existing.activeAlerts) &&
-      existing.activeAlerts.length > 0;
-
-    if (!hasNewClinicalSchema) {
-      return {
-        ...defaultPet,
-        seniorPainChecklist: existing.seniorPainChecklist ?? defaultPet.seniorPainChecklist,
-      };
-    }
-
+      existing.pendingChecks.length > 0;
+    if (!hasClinical) return def;
     return {
-      ...defaultPet,
+      ...def,
       ...existing,
-      activeAlerts: existing.activeAlerts ?? defaultPet.activeAlerts,
-      clinicalTimeline: existing.clinicalTimeline ?? defaultPet.clinicalTimeline,
-      pendingChecks: existing.pendingChecks ?? defaultPet.pendingChecks,
-      coexistenceProtocol: existing.coexistenceProtocol ?? defaultPet.coexistenceProtocol,
-      healthRecords: existing.healthRecords ?? defaultPet.healthRecords,
+      activeAlerts: existing.activeAlerts ?? def.activeAlerts,
+      clinicalTimeline: existing.clinicalTimeline ?? def.clinicalTimeline,
+      pendingChecks: existing.pendingChecks ?? def.pendingChecks,
+      coexistenceProtocol: existing.coexistenceProtocol ?? def.coexistenceProtocol,
+      healthRecords: existing.healthRecords ?? def.healthRecords,
     };
   });
 }
 
-function mergeManualSections(savedSections?: ManualSection[]): ManualSection[] {
-  if (!savedSections || savedSections.length === 0) {
-    return INITIAL_FAMILY_STATE.manualSections;
-  }
-  return INITIAL_FAMILY_STATE.manualSections.map((defaultSection) => {
-    const existing = savedSections.find((s) => s.slug === defaultSection.slug);
-    return existing ?? defaultSection;
-  });
-}
-
-function mergeChildrenWithHealthDefaults(
-  savedChildren?: ChildProfile[]
-): ChildProfile[] {
+function mergeChildren(savedChildren?: ChildProfile[]): ChildProfile[] {
   if (!savedChildren || savedChildren.length === 0) {
     return INITIAL_FAMILY_STATE.children;
   }
-  return INITIAL_FAMILY_STATE.children.map((defaultChild) => {
-    const existing = savedChildren.find((c) => c.id === defaultChild.id);
-    if (!existing) return defaultChild;
+  return INITIAL_FAMILY_STATE.children.map((def) => {
+    const existing = savedChildren.find((c) => c.id === def.id);
+    if (!existing) return def;
     return {
-      ...defaultChild,
+      ...def,
       ...existing,
-      healthProfile: existing.healthProfile ?? defaultChild.healthProfile,
+      healthProfile: existing.healthProfile ?? def.healthProfile,
     };
   });
 }
 
-export function loadLocalFamilyState(): FamilyState {
-  if (typeof window === "undefined") {
-    return INITIAL_FAMILY_STATE;
+function mergeManual(savedSections?: ManualSection[]): ManualSection[] {
+  if (!savedSections || savedSections.length === 0) {
+    return INITIAL_FAMILY_STATE.manualSections;
   }
-  try {
-    const raw =
-      window.localStorage.getItem(STORAGE_KEY) ??
-      window.localStorage.getItem(PREV_STORAGE_KEY) ??
-      window.localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (!raw) return INITIAL_FAMILY_STATE;
-    const parsed = JSON.parse(raw) as Partial<FamilyState>;
-    const todayIso = new Date().toISOString().slice(0, 10);
-    const savedRoutines = parsed.routines ?? INITIAL_FAMILY_STATE.routines;
-    const routinesWithAutoReset =
-      savedRoutines.lastDailyResetDate !== todayIso
-        ? {
-            ...savedRoutines,
-            lastDailyResetDate: todayIso,
-            dailyHabits: savedRoutines.dailyHabits.map((h) => ({
-              ...h,
-              completed: false,
-            })),
-          }
-        : savedRoutines;
+  return INITIAL_FAMILY_STATE.manualSections.map((def) => {
+    const existing = savedSections.find((s) => s.slug === def.slug);
+    return existing ?? def;
+  });
+}
 
-    return {
-      ...INITIAL_FAMILY_STATE,
-      ...parsed,
-      children: mergeChildrenWithHealthDefaults(parsed.children),
-      pets: mergePetsWithClinicalDefaults(parsed.pets),
-      manualSections: mergeManualSections(parsed.manualSections),
-      quarterlyReviews: parsed.quarterlyReviews?.length
-        ? parsed.quarterlyReviews
-        : INITIAL_FAMILY_STATE.quarterlyReviews,
-      journalEntries: parsed.journalEntries ?? INITIAL_FAMILY_STATE.journalEntries,
-      advisorHistory: parsed.advisorHistory ?? [],
-      routines: routinesWithAutoReset,
-      marianaStimulation:
-        parsed.marianaStimulation ?? INITIAL_FAMILY_STATE.marianaStimulation,
-      libraryItems: parsed.libraryItems?.length
-        ? parsed.libraryItems
-        : INITIAL_FAMILY_STATE.libraryItems,
-      petTraining: parsed.petTraining ?? INITIAL_FAMILY_STATE.petTraining,
-    };
-  } catch {
-    return INITIAL_FAMILY_STATE;
+export function normalizeFamilyState(parsed?: Partial<FamilyState> | null): FamilyState {
+  if (!parsed) return INITIAL_FAMILY_STATE;
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const savedRoutines = parsed.routines ?? INITIAL_FAMILY_STATE.routines;
+  const routinesWithReset =
+    savedRoutines.lastDailyResetDate !== todayIso
+      ? {
+          ...savedRoutines,
+          lastDailyResetDate: todayIso,
+          dailyHabits: savedRoutines.dailyHabits.map((h) => ({
+            ...h,
+            completed: false,
+          })),
+        }
+      : savedRoutines;
+
+  return {
+    ...INITIAL_FAMILY_STATE,
+    ...parsed,
+    children: mergeChildren(parsed.children),
+    pets: mergePets(parsed.pets),
+    manualSections: mergeManual(parsed.manualSections),
+    quarterlyReviews: parsed.quarterlyReviews?.length
+      ? parsed.quarterlyReviews
+      : INITIAL_FAMILY_STATE.quarterlyReviews,
+    journalEntries: parsed.journalEntries ?? INITIAL_FAMILY_STATE.journalEntries,
+    advisorHistory: parsed.advisorHistory ?? [],
+    routines: routinesWithReset,
+    marianaStimulation:
+      parsed.marianaStimulation ?? INITIAL_FAMILY_STATE.marianaStimulation,
+    libraryItems: parsed.libraryItems?.length
+      ? parsed.libraryItems
+      : INITIAL_FAMILY_STATE.libraryItems,
+    petTraining: parsed.petTraining ?? INITIAL_FAMILY_STATE.petTraining,
+  };
+}
+
+export async function loadOfflineFamilyState(): Promise<FamilyState> {
+  const fromIdb = await idbGet<Partial<FamilyState>>(STORAGE_KEY);
+  if (fromIdb) return normalizeFamilyState(fromIdb);
+
+  if (typeof window !== "undefined") {
+    try {
+      const raw =
+        window.localStorage.getItem(STORAGE_KEY) ??
+        LEGACY_KEYS.map((k) => window.localStorage.getItem(k)).find(Boolean);
+      if (raw) {
+        const normalized = normalizeFamilyState(
+          JSON.parse(raw) as Partial<FamilyState>
+        );
+        await idbSet(STORAGE_KEY, normalized);
+        return normalized;
+      }
+    } catch {
+      // ignore malformed storage
+    }
+  }
+  return INITIAL_FAMILY_STATE;
+}
+
+export async function saveOfflineFamilyState(state: FamilyState): Promise<void> {
+  await idbSet(STORAGE_KEY, state);
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // ignore quota
+    }
   }
 }
 
-export function saveLocalFamilyState(state: FamilyState): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore quota errors in private browsing
-  }
-}
-
-export function exportFamilyStateJson(state: FamilyState): string {
-  return JSON.stringify(state, null, 2);
-}
-
-export function resetLocalFamilyState(): FamilyState {
+export async function resetOfflineFamilyState(): Promise<FamilyState> {
+  await idbDelete(STORAGE_KEY);
   if (typeof window !== "undefined") {
     window.localStorage.removeItem(STORAGE_KEY);
-    window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+    for (const k of LEGACY_KEYS) window.localStorage.removeItem(k);
   }
   return INITIAL_FAMILY_STATE;
 }

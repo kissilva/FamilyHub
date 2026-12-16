@@ -1,5 +1,3 @@
-"use client";
-
 import React, {
   createContext,
   useContext,
@@ -10,20 +8,21 @@ import React, {
 } from "react";
 import { INITIAL_FAMILY_STATE } from "@/data/initialData";
 import {
-  loadLocalFamilyState,
-  saveLocalFamilyState,
+  loadOfflineFamilyState,
+  saveOfflineFamilyState,
   getPersistenceMode,
-  PersistenceMode,
-  resetLocalFamilyState,
+  type PersistenceMode,
+  resetOfflineFamilyState,
 } from "@/lib/storage";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 import {
+  fetchFederatedParentingReading,
   getCurrentSyncSession,
   pullCloudFamilyState,
   pushCloudFamilyState,
-  SupabaseSyncSession,
+  type SupabaseSyncSession,
 } from "@/lib/supabaseSync";
-import {
+import type {
   AdvisorConsultation,
   ChildAllergy,
   ChildGrowthLog,
@@ -32,7 +31,6 @@ import {
   FamilyLibraryItem,
   FamilyState,
   JournalEntry,
-  LibraryItemStatus,
   ManualSectionSlug,
   MarianaStimulationState,
   ParentAuthor,
@@ -41,7 +39,12 @@ import {
   QuarterlyReview,
 } from "@/types/family";
 
-export type CloudSyncStatus = "local_only" | "unauthenticated" | "needs_family" | "synced" | "syncing";
+export type CloudSyncStatus =
+  | "local_only"
+  | "unauthenticated"
+  | "needs_family"
+  | "synced"
+  | "syncing";
 
 interface FamilyContextValue {
   state: FamilyState;
@@ -49,13 +52,20 @@ interface FamilyContextValue {
   persistenceMode: PersistenceMode;
   cloudSession: SupabaseSyncSession | null;
   cloudSyncStatus: CloudSyncStatus;
+  federatedReadingItems: FamilyLibraryItem[];
+  federatedReadingSource: "mastery" | "offline_fallback";
   refreshCloudSession: () => Promise<void>;
   forcePushToCloud: () => Promise<void>;
   setActiveParent: (parent: ParentAuthor) => void;
   updateChild: (childId: string, patch: Partial<ChildProfile>) => void;
   updateChildHealthMeta: (
     childId: string,
-    patch: Partial<Pick<ChildHealthProfile, "bloodType" | "epsOrInsurance" | "pediatrician" | "emergencyNotes">>
+    patch: Partial<
+      Pick<
+        ChildHealthProfile,
+        "bloodType" | "epsOrInsurance" | "pediatrician" | "emergencyNotes"
+      >
+    >
   ) => void;
   toggleChildVaccine: (childId: string, vaccineId: string) => void;
   updateChildVaccineDetails: (
@@ -69,15 +79,21 @@ interface FamilyContextValue {
   addJournalEntry: (entry: Omit<JournalEntry, "id" | "createdAt">) => void;
   deleteJournalEntry: (id: string) => void;
   updateManualSection: (slug: ManualSectionSlug, contentMarkdown: string) => void;
-  addPetHealthRecord: (petId: string, record: Omit<PetHealthRecord, "id" | "petId">) => void;
+  addPetHealthRecord: (
+    petId: string,
+    record: Omit<PetHealthRecord, "id" | "petId">
+  ) => void;
   addPetTimelineEntry: (
     petId: string,
     entry: Omit<PetClinicalTimeline, "id" | "petId">
   ) => void;
   togglePetPendingCheck: (petId: string, checkId: string) => void;
-  updatePetPendingCheckNote: (petId: string, checkId: string, answerNote: string) => void;
+  updatePetPendingCheckNote: (
+    petId: string,
+    checkId: string,
+    answerNote: string
+  ) => void;
   toggleSeniorPainItem: (petId: string, indicatorId: string) => void;
-  updatePetWeight: (petId: string, weightKg: number) => void;
   toggleQuarterlyItem: (reviewId: string, itemId: string) => void;
   updateQuarterlyItemDetails: (
     reviewId: string,
@@ -86,20 +102,19 @@ interface FamilyContextValue {
   ) => void;
   updateQuarterlyAgreements: (reviewId: string, agreements: string) => void;
   createQuarterlyReview: (quarterLabel: string) => void;
-  addAdvisorConsultation: (consultation: Omit<AdvisorConsultation, "id" | "createdAt">) => void;
+  addAdvisorConsultation: (
+    consultation: Omit<AdvisorConsultation, "id" | "createdAt">
+  ) => void;
   toggleRoutineHabit: (frequency: "daily" | "weekly", habitId: string) => void;
   resetRoutines: (frequency: "daily" | "weekly") => void;
   updateWeeklyReflection: (patch: { feelings?: string; needs?: string }) => void;
   updateMarianaStimulation: (patch: Partial<MarianaStimulationState>) => void;
   incrementMarianaStory: (storyId: string) => void;
   addMarianaStory: (title: string) => void;
-  cycleLibraryItemStatus: (itemId: string) => void;
-  updateLibraryItemNote: (itemId: string, personalNote: string) => void;
-  addLibraryItem: (item: Omit<FamilyLibraryItem, "id" | "status">) => void;
   cyclePetCommandStatus: (commandId: string) => void;
   cyclePetGoalStatus: (goalId: string) => void;
   togglePetGroomingTask: (taskId: string) => void;
-  resetDemoData: () => void;
+  resetDemoData: () => Promise<void>;
 }
 
 const FamilyContext = createContext<FamilyContextValue | null>(null);
@@ -107,10 +122,18 @@ const FamilyContext = createContext<FamilyContextValue | null>(null);
 export function FamilyProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<FamilyState>(INITIAL_FAMILY_STATE);
   const [hydrated, setHydrated] = useState(false);
-  const [cloudSession, setCloudSession] = useState<SupabaseSyncSession | null>(null);
+  const [cloudSession, setCloudSession] = useState<SupabaseSyncSession | null>(
+    null
+  );
   const [cloudSyncStatus, setCloudSyncStatus] = useState<CloudSyncStatus>(
     isSupabaseConfigured ? "unauthenticated" : "local_only"
   );
+  const [federatedReadingItems, setFederatedReadingItems] = useState<
+    FamilyLibraryItem[]
+  >(INITIAL_FAMILY_STATE.libraryItems);
+  const [federatedReadingSource, setFederatedReadingSource] = useState<
+    "mastery" | "offline_fallback"
+  >("offline_fallback");
 
   const persistenceMode = getPersistenceMode();
   const skipNextCloudPushRef = useRef(false);
@@ -129,6 +152,13 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
     if (!session) {
       setCloudSyncStatus("unauthenticated");
       return;
+    }
+
+    // Federated read-only fetch from mastery.parenting_reading_view
+    const reading = await fetchFederatedParentingReading();
+    if (reading.source === "mastery" && reading.items.length > 0) {
+      setFederatedReadingItems(reading.items);
+      setFederatedReadingSource("mastery");
     }
 
     if (!session.familyId) {
@@ -152,36 +182,43 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const loaded = loadLocalFamilyState();
-    setState(loaded);
-    setHydrated(true);
-
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
-    }
+    let mounted = true;
+    loadOfflineFamilyState()
+      .then((loaded) => {
+        if (!mounted) return;
+        setState(loaded);
+        setHydrated(true);
+      })
+      .catch(() => {
+        if (mounted) setHydrated(true);
+      });
 
     refreshCloudSession().catch(() => {});
+    return () => {
+      mounted = false;
+    };
   }, [refreshCloudSession]);
 
-  // Subscribe to Supabase Realtime updates when connected to a family
+  // Supabase Realtime on schema nucleo_familiar
   useEffect(() => {
     const supabase = getSupabaseClient();
     if (!supabase || !cloudSession?.familyId) return;
 
     const channel = supabase
-      .channel(`family-sync-${cloudSession.familyId}`)
+      .channel(`nf-sync-${cloudSession.familyId}`)
       .on(
         "postgres_changes",
         {
           event: "UPDATE",
-          schema: "public",
+          schema: "nucleo_familiar",
           table: "family_sync_state",
           filter: `family_id=eq.${cloudSession.familyId}`,
         },
         (payload) => {
           const updatedBy = (payload.new as { updated_by?: string })?.updated_by;
           if (updatedBy && updatedBy === cloudSession.userId) return;
-          const incoming = (payload.new as { state_json?: FamilyState })?.state_json;
+          const incoming = (payload.new as { state_json?: FamilyState })
+            ?.state_json;
           if (incoming) {
             skipNextCloudPushRef.current = true;
             setState((prev) => ({
@@ -198,10 +235,9 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
     };
   }, [cloudSession?.familyId, cloudSession?.userId]);
 
-  // Save locally + debounced push to Supabase when authenticated
   useEffect(() => {
     if (!hydrated) return;
-    saveLocalFamilyState(state);
+    void saveOfflineFamilyState(state);
 
     if (!cloudSession?.familyId) return;
     if (skipNextCloudPushRef.current) {
@@ -209,10 +245,7 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    if (pushTimeoutRef.current) {
-      clearTimeout(pushTimeoutRef.current);
-    }
-
+    if (pushTimeoutRef.current) clearTimeout(pushTimeoutRef.current);
     setCloudSyncStatus("syncing");
     pushTimeoutRef.current = setTimeout(() => {
       pushCloudFamilyState(cloudSession.familyId!, cloudSession.userId, state)
@@ -436,9 +469,7 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
           let updatedWeight = p.weightKg;
           if (record.type === "weight" && record.value) {
             const parsed = parseFloat(record.value.replace(",", "."));
-            if (!Number.isNaN(parsed) && parsed > 0) {
-              updatedWeight = parsed;
-            }
+            if (!Number.isNaN(parsed) && parsed > 0) updatedWeight = parsed;
           }
           return {
             ...p,
@@ -520,13 +551,6 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const updatePetWeight = useCallback((petId: string, weightKg: number) => {
-    setState((prev) => ({
-      ...prev,
-      pets: prev.pets.map((p) => (p.id === petId ? { ...p, weightKg } : p)),
-    }));
-  }, []);
-
   const toggleQuarterlyItem = useCallback((reviewId: string, itemId: string) => {
     setState((prev) => ({
       ...prev,
@@ -589,7 +613,8 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
   const createQuarterlyReview = useCallback((quarterLabel: string) => {
     setState((prev) => {
       const templateItems =
-        prev.quarterlyReviews[0]?.items ?? INITIAL_FAMILY_STATE.quarterlyReviews[0].items;
+        prev.quarterlyReviews[0]?.items ??
+        INITIAL_FAMILY_STATE.quarterlyReviews[0].items;
       const newReview: QuarterlyReview = {
         id: `rev-${Date.now()}`,
         quarterLabel,
@@ -680,7 +705,8 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
           ...prev.routines,
           weeklyReflectionFeelings:
             patch.feelings ?? prev.routines.weeklyReflectionFeelings,
-          weeklyReflectionNeeds: patch.needs ?? prev.routines.weeklyReflectionNeeds,
+          weeklyReflectionNeeds:
+            patch.needs ?? prev.routines.weeklyReflectionNeeds,
         },
       }));
     },
@@ -724,43 +750,6 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const cycleLibraryItemStatus = useCallback((itemId: string) => {
-    const order: LibraryItemStatus[] = ["por_leer", "en_curso", "completado"];
-    setState((prev) => ({
-      ...prev,
-      libraryItems: prev.libraryItems.map((it) => {
-        if (it.id !== itemId) return it;
-        const next = order[(order.indexOf(it.status) + 1) % order.length];
-        return { ...it, status: next };
-      }),
-    }));
-  }, []);
-
-  const updateLibraryItemNote = useCallback(
-    (itemId: string, personalNote: string) => {
-      setState((prev) => ({
-        ...prev,
-        libraryItems: prev.libraryItems.map((it) =>
-          it.id === itemId ? { ...it, personalNote } : it
-        ),
-      }));
-    },
-    []
-  );
-
-  const addLibraryItem = useCallback(
-    (item: Omit<FamilyLibraryItem, "id" | "status">) => {
-      setState((prev) => ({
-        ...prev,
-        libraryItems: [
-          { ...item, id: `lib-${Date.now()}`, status: "por_leer" },
-          ...prev.libraryItems,
-        ],
-      }));
-    },
-    []
-  );
-
   const cyclePetCommandStatus = useCallback((commandId: string) => {
     const order = ["pendiente", "en_curso", "logrado"] as const;
     setState((prev) => ({
@@ -803,8 +792,8 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const resetDemoData = useCallback(() => {
-    const fresh = resetLocalFamilyState();
+  const resetDemoData = useCallback(async () => {
+    const fresh = await resetOfflineFamilyState();
     setState(fresh);
   }, []);
 
@@ -816,6 +805,8 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
         persistenceMode,
         cloudSession,
         cloudSyncStatus,
+        federatedReadingItems,
+        federatedReadingSource,
         refreshCloudSession,
         forcePushToCloud,
         setActiveParent,
@@ -834,7 +825,6 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
         togglePetPendingCheck,
         updatePetPendingCheckNote,
         toggleSeniorPainItem,
-        updatePetWeight,
         toggleQuarterlyItem,
         updateQuarterlyItemDetails,
         updateQuarterlyAgreements,
@@ -846,9 +836,6 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
         updateMarianaStimulation,
         incrementMarianaStory,
         addMarianaStory,
-        cycleLibraryItemStatus,
-        updateLibraryItemNote,
-        addLibraryItem,
         cyclePetCommandStatus,
         cyclePetGoalStatus,
         togglePetGroomingTask,
@@ -862,8 +849,6 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
 
 export function useFamily() {
   const ctx = useContext(FamilyContext);
-  if (!ctx) {
-    throw new Error("useFamily debe usarse dentro de FamilyProvider");
-  }
+  if (!ctx) throw new Error("useFamily debe usarse dentro de FamilyProvider");
   return ctx;
 }
