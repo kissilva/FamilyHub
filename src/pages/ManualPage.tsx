@@ -6,6 +6,7 @@ import { SimpleMarkdown } from "@/components/SimpleMarkdown";
 import { CAREGIVER_GUIDE_SHARE_TEXT } from "@/data/notionContent";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { FenixNutritionCard } from "@/components/FenixNutritionCard";
 
 export function ManualPage() {
   const { state, updateManualSection } = useFamily();
@@ -129,6 +130,7 @@ export function ManualPage() {
           </div>
         </CardContent>
       </Card>
+      {section.slug === "alimentacion_sueno" && <FenixNutritionCard />}
     </div>
   );
 }

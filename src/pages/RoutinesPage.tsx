@@ -17,13 +17,24 @@ import {
   DAILY_AFFIRMATIONS,
   INTERNAL_EMOTIONAL_MAP_REFLECTION,
 } from "@/data/notionContent";
+import {
+  FAMILY_DAILY_ROUTINE,
+  type RoutinePeriod,
+} from "@/data/fenixFamilyPlay";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+
+const routinePeriods: { id: RoutinePeriod; title: string }[] = [
+  { id: "morning", title: "Mañana" },
+  { id: "day", title: "Día" },
+  { id: "closing", title: "Cierre" },
+];
 
 export function RoutinesPage() {
   const {
     state,
     toggleRoutineHabit,
+    toggleFamilyRoutineAnchor,
     resetRoutines,
     updateWeeklyReflection,
     addJournalEntry,
@@ -40,9 +51,12 @@ export function RoutinesPage() {
   const [savedReflection, setSavedReflection] = useState(false);
   const [showEmotionalMap, setShowEmotionalMap] = useState(false);
 
+  const personalDailyHabits = state.routines.dailyHabits.filter(
+    (habit) => habit.id !== "rd-4"
+  );
   const dailyDone = useMemo(
-    () => state.routines.dailyHabits.filter((h) => h.completed).length,
-    [state.routines.dailyHabits]
+    () => personalDailyHabits.filter((h) => h.completed).length,
+    [personalDailyHabits]
   );
   const weeklyDone = useMemo(
     () => state.routines.weeklyHabits.filter((h) => h.completed).length,
@@ -113,7 +127,7 @@ export function RoutinesPage() {
           [
             {
               id: "diaria",
-              label: `Hoy (${dailyDone}/${state.routines.dailyHabits.length})`,
+              label: `Hoy (${dailyDone}/${personalDailyHabits.length})`,
               icon: Sun,
             },
             {
@@ -140,9 +154,109 @@ export function RoutinesPage() {
 
       {tab === "diaria" && (
         <section className="space-y-3">
+          <Card>
+            <CardContent className="space-y-3">
+              <div>
+                <h2 className="text-sm font-bold">
+                  Anclas con Mariana · del despertar a dormir
+                </h2>
+                <p className="mt-1 text-xs text-[#536058]">
+                  No es un horario: son ideas que se adaptan al día. Puedes
+                  saltar pasos, cambiar el orden y volver a empezar mañana.
+                </p>
+              </div>
+              <p className="text-[11px] text-[#3E6B5C]">
+                {FAMILY_DAILY_ROUTINE.filter((anchor) =>
+                  anchor.id === "routine-morning-play"
+                    ? state.routines.dailyHabits.find((habit) => habit.id === "rd-4")
+                        ?.completed
+                    : state.familyPlay.completedRoutineAnchorIds.includes(
+                        anchor.id
+                      )
+                ).length}
+                /{FAMILY_DAILY_ROUTINE.length} anclas marcadas hoy
+              </p>
+              {routinePeriods.map((period) => (
+                <section
+                  key={period.id}
+                  className="rounded-2xl border border-[#E7E2DA] p-3"
+                >
+                  <h3 className="text-xs font-bold uppercase text-[#3E6B5C]">
+                    {period.title}
+                  </h3>
+                  <div className="mt-2 space-y-2">
+                    {FAMILY_DAILY_ROUTINE.filter(
+                      (anchor) => anchor.period === period.id
+                    ).map((anchor) => {
+                      const completed =
+                        anchor.id === "routine-morning-play"
+                          ? (state.routines.dailyHabits.find(
+                              (habit) => habit.id === "rd-4"
+                            )?.completed ?? false)
+                          : state.familyPlay.completedRoutineAnchorIds.includes(
+                              anchor.id
+                            );
+                      return (
+                        <article
+                          key={anchor.id}
+                          className={`rounded-xl border p-3 ${
+                            completed
+                              ? "border-[#CBE0D8] bg-[#F6FAF8]"
+                              : "border-[#EFECE6] bg-white"
+                          }`}
+                        >
+                          <div className="flex items-start gap-2.5">
+                            <input
+                              type="checkbox"
+                              aria-label={`Marcar ${anchor.title}`}
+                              checked={completed}
+                              onChange={() =>
+                                anchor.id === "routine-morning-play"
+                                  ? toggleRoutineHabit("daily", "rd-4")
+                                  : toggleFamilyRoutineAnchor(anchor.id)
+                              }
+                              className="mt-0.5 size-5 shrink-0 accent-[#3E6B5C]"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-[10px] font-semibold uppercase text-[#536058]">
+                                  {anchor.anchor} · {anchor.minutes} min
+                                </span>
+                                {anchor.potty && (
+                                  <span className="rounded-full bg-[#FDF3E7] px-2 py-0.5 text-[10px] font-semibold text-[#9A4E16]">
+                                    Baño respetuoso
+                                  </span>
+                                )}
+                              </div>
+                              <h4 className="mt-1 text-xs font-bold">
+                                {anchor.title}
+                              </h4>
+                              <details className="mt-1.5">
+                                <summary className="min-h-9 cursor-pointer text-[11px] font-semibold text-[#3E6B5C]">
+                                  Ideas para Ella y para ti
+                                </summary>
+                                <p className="text-[11px] leading-relaxed">
+                                  <strong>Ella:</strong> {anchor.child}
+                                </p>
+                                <p className="mt-1 text-[11px] leading-relaxed text-[#536058]">
+                                  <strong>Tú:</strong> {anchor.adult}
+                                </p>
+                              </details>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
+            </CardContent>
+          </Card>
+
           <div className="flex items-center justify-between gap-2 bg-white rounded-2xl p-3.5 border border-[#E7E2DA]">
             <p className="text-xs text-[#536058]">
-              Se reinicia automáticamente cada mañana. Lo que alcances hoy suma.
+              Prácticas personales. Se reinician cada mañana; una lista flexible,
+              no una medida de tu valor.
             </p>
             <Button
               type="button"
@@ -153,8 +267,9 @@ export function RoutinesPage() {
               Limpiar
             </Button>
           </div>
+          <h2 className="pt-2 text-sm font-bold">Prácticas personales</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            {state.routines.dailyHabits.map((h) => (
+            {personalDailyHabits.map((h) => (
               <button
                 key={h.id}
                 type="button"

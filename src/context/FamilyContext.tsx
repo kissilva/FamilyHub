@@ -9,6 +9,7 @@ import React, {
 import { INITIAL_FAMILY_STATE } from "@/data/initialData";
 import {
   loadOfflineFamilyState,
+  normalizeFamilyState,
   saveOfflineFamilyState,
   getPersistenceMode,
   type PersistenceMode,
@@ -28,6 +29,7 @@ import type {
   ChildGrowthLog,
   ChildHealthProfile,
   ChildProfile,
+  DevelopmentObservation,
   FamilyLibraryItem,
   FamilyState,
   JournalEntry,
@@ -109,6 +111,14 @@ interface FamilyContextValue {
   resetRoutines: (frequency: "daily" | "weekly") => void;
   updateWeeklyReflection: (patch: { feelings?: string; needs?: string }) => void;
   updateMarianaStimulation: (patch: Partial<MarianaStimulationState>) => void;
+  toggleFamilyPlayBlock: (
+    block: "animalMovement" | "complementaryGame"
+  ) => void;
+  toggleFamilyRoutineAnchor: (anchorId: string) => void;
+  updateDevelopmentObservation: (
+    itemId: string,
+    observation: DevelopmentObservation
+  ) => void;
   incrementMarianaStory: (storyId: string) => void;
   addMarianaStory: (title: string) => void;
   cyclePetCommandStatus: (commandId: string) => void;
@@ -170,8 +180,9 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
     const remoteState = await pullCloudFamilyState(session.familyId);
     if (remoteState) {
       skipNextCloudPushRef.current = true;
+      const normalized = normalizeFamilyState(remoteState);
       setState((prev) => ({
-        ...remoteState,
+        ...normalized,
         activeParent:
           session.displayName === "Andrés" || session.displayName === "Viviana"
             ? session.displayName
@@ -222,7 +233,7 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
           if (incoming) {
             skipNextCloudPushRef.current = true;
             setState((prev) => ({
-              ...incoming,
+              ...normalizeFamilyState(incoming),
               activeParent: prev.activeParent,
             }));
           }
@@ -694,6 +705,16 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
             ? prev.routines.weeklyHabits.map((h) => ({ ...h, completed: false }))
             : prev.routines.weeklyHabits,
       },
+      familyPlay:
+        frequency === "daily"
+          ? {
+              ...prev.familyPlay,
+              lastDailyResetDate: today,
+              animalMovementDone: false,
+              complementaryGameDone: false,
+              completedRoutineAnchorIds: [],
+            }
+          : prev.familyPlay,
     }));
   }, []);
 
@@ -718,6 +739,54 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
       setState((prev) => ({
         ...prev,
         marianaStimulation: { ...prev.marianaStimulation, ...patch },
+      }));
+    },
+    []
+  );
+
+  const toggleFamilyPlayBlock = useCallback(
+    (block: "animalMovement" | "complementaryGame") => {
+      const field =
+        block === "animalMovement"
+          ? "animalMovementDone"
+          : "complementaryGameDone";
+      setState((prev) => ({
+        ...prev,
+        familyPlay: {
+          ...prev.familyPlay,
+          [field]: !prev.familyPlay[field],
+        },
+      }));
+    },
+    []
+  );
+
+  const toggleFamilyRoutineAnchor = useCallback((anchorId: string) => {
+    setState((prev) => {
+      const completed = prev.familyPlay.completedRoutineAnchorIds;
+      return {
+        ...prev,
+        familyPlay: {
+          ...prev.familyPlay,
+          completedRoutineAnchorIds: completed.includes(anchorId)
+            ? completed.filter((id) => id !== anchorId)
+            : [...completed, anchorId],
+        },
+      };
+    });
+  }, []);
+
+  const updateDevelopmentObservation = useCallback(
+    (itemId: string, observation: DevelopmentObservation) => {
+      setState((prev) => ({
+        ...prev,
+        familyPlay: {
+          ...prev.familyPlay,
+          developmentObservations: {
+            ...prev.familyPlay.developmentObservations,
+            [itemId]: observation,
+          },
+        },
       }));
     },
     []
@@ -834,6 +903,9 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
         resetRoutines,
         updateWeeklyReflection,
         updateMarianaStimulation,
+        toggleFamilyPlayBlock,
+        toggleFamilyRoutineAnchor,
+        updateDevelopmentObservation,
         incrementMarianaStory,
         addMarianaStory,
         cyclePetCommandStatus,

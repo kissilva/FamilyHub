@@ -277,6 +277,24 @@ export interface FlexibleRoutinesState {
   weeklyReflectionNeeds: string;
 }
 
+export type DevelopmentObservationStatus =
+  | "not_tried"
+  | "practicing"
+  | "observed";
+
+export interface DevelopmentObservation {
+  status: DevelopmentObservationStatus;
+  notes: string;
+}
+
+export interface FamilyPlayProgress {
+  lastDailyResetDate: string;
+  animalMovementDone: boolean;
+  complementaryGameDone: boolean;
+  completedRoutineAnchorIds: string[];
+  developmentObservations: Record<string, DevelopmentObservation>;
+}
+
 export interface MarianaStoryItem {
   id: string;
   title: string;
@@ -348,6 +366,7 @@ export interface FamilyState {
   advisorHistory: AdvisorConsultation[];
   routines: FlexibleRoutinesState;
   marianaStimulation: MarianaStimulationState;
+  familyPlay: FamilyPlayProgress;
   libraryItems: FamilyLibraryItem[];
   petTraining: PetTrainingState;
 }

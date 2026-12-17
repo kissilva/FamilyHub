@@ -1,5 +1,11 @@
 import { INITIAL_FAMILY_STATE } from "@/data/initialData";
-import type { ChildProfile, FamilyState, ManualSection, Pet } from "@/types/family";
+import type {
+  ChildProfile,
+  DevelopmentObservation,
+  FamilyState,
+  ManualSection,
+  Pet,
+} from "@/types/family";
 import { idbDelete, idbGet, idbSet } from "./idb";
 import { isSupabaseConfigured } from "./supabase";
 
@@ -68,6 +74,22 @@ export function normalizeFamilyState(parsed?: Partial<FamilyState> | null): Fami
   if (!parsed) return INITIAL_FAMILY_STATE;
   const todayIso = new Date().toISOString().slice(0, 10);
   const savedRoutines = parsed.routines ?? INITIAL_FAMILY_STATE.routines;
+  const savedFamilyPlay = parsed.familyPlay;
+  const sameFamilyPlayDay = savedFamilyPlay?.lastDailyResetDate === todayIso;
+  const savedObservations = savedFamilyPlay?.developmentObservations ?? {};
+  const developmentObservations: Record<string, DevelopmentObservation> = {};
+  for (const [itemId, observation] of Object.entries(savedObservations)) {
+    if (
+      observation &&
+      ["not_tried", "practicing", "observed"].includes(observation.status) &&
+      typeof observation.notes === "string"
+    ) {
+      developmentObservations[itemId] = {
+        status: observation.status,
+        notes: observation.notes,
+      };
+    }
+  }
   const routinesWithReset =
     savedRoutines.lastDailyResetDate !== todayIso
       ? {
@@ -94,6 +116,23 @@ export function normalizeFamilyState(parsed?: Partial<FamilyState> | null): Fami
     routines: routinesWithReset,
     marianaStimulation:
       parsed.marianaStimulation ?? INITIAL_FAMILY_STATE.marianaStimulation,
+    familyPlay: {
+      ...INITIAL_FAMILY_STATE.familyPlay,
+      ...savedFamilyPlay,
+      lastDailyResetDate: todayIso,
+      animalMovementDone: sameFamilyPlayDay
+        ? savedFamilyPlay.animalMovementDone
+        : false,
+      complementaryGameDone: sameFamilyPlayDay
+        ? savedFamilyPlay.complementaryGameDone
+        : false,
+      completedRoutineAnchorIds: sameFamilyPlayDay
+        ? (savedFamilyPlay.completedRoutineAnchorIds ?? []).filter(
+            (id): id is string => typeof id === "string"
+          )
+        : [],
+      developmentObservations,
+    },
     libraryItems: parsed.libraryItems?.length
       ? parsed.libraryItems
       : INITIAL_FAMILY_STATE.libraryItems,

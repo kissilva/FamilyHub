@@ -55,6 +55,44 @@ describe("Cálculos evolutivos y estado inicial", () => {
       normalized.routines.dailyHabits.every((h) => h.completed === false)
     ).toBe(true);
   });
+
+  it("reinicia checks diarios familiares y conserva observaciones de desarrollo", () => {
+    const normalized = normalizeFamilyState({
+      ...INITIAL_FAMILY_STATE,
+      familyPlay: {
+        ...INITIAL_FAMILY_STATE.familyPlay,
+        lastDailyResetDate: "2020-01-01",
+        animalMovementDone: true,
+        complementaryGameDone: true,
+        completedRoutineAnchorIds: ["routine-wake"],
+        developmentObservations: {
+          runs: { status: "observed", notes: "Lo notamos jugando." },
+        },
+      },
+    });
+
+    expect(normalized.familyPlay.animalMovementDone).toBe(false);
+    expect(normalized.familyPlay.complementaryGameDone).toBe(false);
+    expect(normalized.familyPlay.completedRoutineAnchorIds).toEqual([]);
+    expect(normalized.familyPlay.developmentObservations.runs).toEqual({
+      status: "observed",
+      notes: "Lo notamos jugando.",
+    });
+  });
+
+  it("migra estados previos sin el módulo familiar nuevo", () => {
+    const legacyState = {
+      ...INITIAL_FAMILY_STATE,
+      familyPlay: undefined,
+    };
+
+    expect(normalizeFamilyState(legacyState).familyPlay).toMatchObject({
+      animalMovementDone: false,
+      complementaryGameDone: false,
+      completedRoutineAnchorIds: [],
+      developmentObservations: {},
+    });
+  });
 });
 
 describe("App PWA Núcleo Familiar", () => {

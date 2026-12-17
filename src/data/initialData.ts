@@ -1025,6 +1025,13 @@ No buscamos hijos obedientes por miedo ni perfectos: buscamos personas con crite
   advisorHistory: [],
   routines: INITIAL_FLEXIBLE_ROUTINES,
   marianaStimulation: INITIAL_MARIANA_STIMULATION,
+  familyPlay: {
+    lastDailyResetDate: new Date().toISOString().slice(0, 10),
+    animalMovementDone: false,
+    complementaryGameDone: false,
+    completedRoutineAnchorIds: [],
+    developmentObservations: {},
+  },
   libraryItems: INITIAL_FAMILY_LIBRARY,
   petTraining: INITIAL_PET_TRAINING,
 };

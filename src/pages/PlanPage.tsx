@@ -25,8 +25,45 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import {
+  ANIMAL_MOVEMENT_WEEK,
+  DEVELOPMENT_GROUPS,
+  FAMILY_PLAY_SAFETY,
+  FAMILY_PLAY_SOURCES,
+  FAMILY_PLAY_WEEK,
+  WEEKDAYS,
+  currentFamilyWeekday,
+} from "@/data/fenixFamilyPlay";
 
 type PlanTab = "etapas" | "mariana" | "actividades" | "guias" | "lecturas";
+
+function WeekdaySelector({
+  selectedDay,
+  onSelect,
+}: {
+  selectedDay: number;
+  onSelect: (day: number) => void;
+}) {
+  return (
+    <div className="flex gap-1 overflow-x-auto rounded-2xl bg-[#EFECE6] p-1">
+      {WEEKDAYS.map((day, index) => (
+        <button
+          key={day}
+          type="button"
+          aria-pressed={selectedDay === index}
+          onClick={() => onSelect(index)}
+          className={`min-h-11 min-w-11 flex-1 rounded-xl px-2 text-[10px] font-semibold ${
+            selectedDay === index
+              ? "bg-white text-[#1F2A24] shadow-2xs"
+              : "text-[#536058]"
+          }`}
+        >
+          {day.slice(0, 3)}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export function PlanPage() {
   const {
@@ -36,6 +73,8 @@ export function PlanPage() {
     updateMarianaStimulation,
     incrementMarianaStory,
     addMarianaStory,
+    toggleFamilyPlayBlock,
+    updateDevelopmentObservation,
   } = useFamily();
 
   const [activeTab, setActiveTab] = useState<PlanTab>("etapas");
@@ -46,6 +85,7 @@ export function PlanPage() {
   const [readingFilter, setReadingFilter] = useState<"ALL" | "book" | "movie">(
     "ALL"
   );
+  const [selectedWeekday, setSelectedWeekday] = useState(currentFamilyWeekday);
 
   const mariana = state.children.find((c) => c.id === "child-mariana");
   const marianaAge = useMemo(
@@ -241,6 +281,138 @@ export function PlanPage() {
 
           <Card>
             <CardContent className="space-y-3">
+              <div>
+                <Badge variant="amber">Juego en familia · 7–8 min</Badge>
+                <h2 className="mt-2 text-base font-bold">Animal Movement</h2>
+                <p className="mt-1 text-xs text-[#536058]">
+                  Ella juega e imita a su ritmo; tú haces movilidad suave. Elige
+                  cualquier día, sin obligación de seguir el calendario.
+                </p>
+              </div>
+              <WeekdaySelector
+                selectedDay={selectedWeekday}
+                onSelect={setSelectedWeekday}
+              />
+              {(() => {
+                const day = ANIMAL_MOVEMENT_WEEK[selectedWeekday];
+                return (
+                  <>
+                    <div className="rounded-2xl bg-[#F6FAF8] p-3.5">
+                      <p className="text-[11px] font-semibold uppercase text-[#3E6B5C]">
+                        {WEEKDAYS[selectedWeekday]} · {day.minutes} min
+                      </p>
+                      <h3 className="mt-1 text-sm font-bold">{day.title}</h3>
+                      <p className="text-xs text-[#536058]">{day.intention}</p>
+                    </div>
+                    <div className="space-y-2.5">
+                      {day.moves.map((move, index) => (
+                        <article
+                          key={move.name}
+                          className="rounded-2xl border border-[#E7E2DA] p-3.5"
+                        >
+                          <h4 className="text-sm font-bold">
+                            {index + 1}. {move.name}
+                          </h4>
+                          <p className="mt-2 text-xs leading-relaxed">
+                            <strong>Ella:</strong> {move.child}
+                          </p>
+                          <p className="mt-1 text-xs leading-relaxed text-[#536058]">
+                            <strong>Tú:</strong> {move.adult}
+                          </p>
+                          <details className="mt-2 rounded-xl bg-[#FAF8F5] p-2.5 text-xs">
+                            <summary className="min-h-9 cursor-pointer font-semibold text-[#3E6B5C]">
+                              Guía técnica
+                            </summary>
+                            <ol className="mt-2 list-inside list-decimal space-y-1.5 text-[#536058]">
+                              <li>Empieza con apoyo cómodo, sin tensión.</li>
+                              <li>{move.adult}</li>
+                              <li>Muévete con fluidez, sin dolor y respirando.</li>
+                              <li>Progresa gradualmente, manteniendo el juego.</li>
+                            </ol>
+                          </details>
+                        </article>
+                      ))}
+                    </div>
+                    <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border border-[#CBE0D8] bg-[#F6FAF8] px-3.5">
+                      <input
+                        type="checkbox"
+                        checked={state.familyPlay.animalMovementDone}
+                        onChange={() => toggleFamilyPlayBlock("animalMovement")}
+                        className="size-5 accent-[#3E6B5C]"
+                      />
+                      <span className="text-xs font-semibold">
+                        Lo compartimos hoy (sin rachas ni presión)
+                      </span>
+                    </label>
+                  </>
+                );
+              })()}
+              <details className="rounded-2xl border border-[#E7E2DA] p-3.5">
+                <summary className="min-h-10 cursor-pointer text-xs font-bold">
+                  Reglas de seguridad
+                </summary>
+                <ul className="mt-2 list-disc space-y-1.5 pl-5 text-xs text-[#536058]">
+                  {FAMILY_PLAY_SAFETY.map((rule) => (
+                    <li key={rule}>{rule}</li>
+                  ))}
+                </ul>
+              </details>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="space-y-3">
+              <div>
+                <Badge variant="neutral">Registro amable · sin diagnóstico</Badge>
+                <h2 className="mt-2 text-base font-bold">
+                  Oportunidades de desarrollo
+                </h2>
+                <p className="mt-1 text-xs text-[#536058]">
+                  Son cosas que pueden aparecer jugando, no una prueba. Cada
+                  niña avanza a su ritmo; si algo preocupa, consúltalo con su
+                  pediatra.
+                </p>
+              </div>
+              <details>
+                <summary className="min-h-11 cursor-pointer text-xs font-semibold text-[#3E6B5C]">
+                  Ver y guardar observaciones ({DEVELOPMENT_GROUPS.reduce(
+                    (total, group) => total + group.items.length,
+                    0
+                  )})
+                </summary>
+                <div className="mt-3 space-y-3">
+                  {DEVELOPMENT_GROUPS.map((group) => (
+                    <section
+                      key={group.id}
+                      className="rounded-2xl border border-[#E7E2DA] p-3"
+                    >
+                      <h3 className="text-xs font-bold">{group.name}</h3>
+                      <div className="mt-2 space-y-2">
+                        {group.items.map((item) => {
+                          const saved =
+                            state.familyPlay.developmentObservations[item.id];
+                          return (
+                            <DevelopmentObservationEditor
+                              key={item.id}
+                              itemId={item.id}
+                              label={item.label}
+                              note={item.note}
+                              savedStatus={saved?.status ?? "not_tried"}
+                              savedNotes={saved?.notes ?? ""}
+                              onSave={updateDevelopmentObservation}
+                            />
+                          );
+                        })}
+                      </div>
+                    </section>
+                  ))}
+                </div>
+              </details>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="space-y-3">
               <h3 className="text-xs font-bold uppercase text-[#3E6B5C]">
                 Cuentos favoritos (Leo con Leo)
               </h3>
@@ -291,26 +463,117 @@ export function PlanPage() {
       )}
 
       {activeTab === "actividades" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {PRACTICAL_ACTIVITIES.map((act) => (
-            <Card key={act.id}>
-              <CardContent className="space-y-2.5">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <Badge variant="amber">{act.bestMoment}</Badge>
-                  <Badge variant="neutral">{act.durationLabel}</Badge>
-                </div>
-                <h3 className="text-sm font-bold">{act.title}</h3>
-                <p className="text-xs text-[#536058]">{act.objective}</p>
-                <ol className="space-y-1 text-xs text-[#36423B]">
-                  {act.steps.map((s, i) => (
-                    <li key={i}>
-                      <strong>{i + 1}.</strong> {s}
-                    </li>
-                  ))}
-                </ol>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="space-y-4">
+          <Card>
+            <CardContent className="space-y-3">
+              <div>
+                <Badge variant="amber">12–20 min · flexible</Badge>
+                <h2 className="mt-2 text-base font-bold">
+                  Juego complementario de hoy
+                </h2>
+                <p className="mt-1 text-xs text-[#536058]">
+                  Elige un día como inspiración. No reemplaza el juego libre y
+                  puedes acortarlo o saltarlo.
+                </p>
+              </div>
+              <WeekdaySelector
+                selectedDay={selectedWeekday}
+                onSelect={setSelectedWeekday}
+              />
+              {(() => {
+                const day = FAMILY_PLAY_WEEK[selectedWeekday];
+                return (
+                  <>
+                    <div className="rounded-2xl bg-[#F6FAF8] p-3.5">
+                      <p className="text-[11px] font-semibold uppercase text-[#3E6B5C]">
+                        {WEEKDAYS[selectedWeekday]}
+                      </p>
+                      <h3 className="mt-1 text-sm font-bold">{day.title}</h3>
+                      <p className="text-xs text-[#536058]">{day.intention}</p>
+                    </div>
+                    {day.activities.map((activity) => (
+                      <article
+                        key={activity.id}
+                        className="rounded-2xl border border-[#E7E2DA] p-3.5"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="text-sm font-bold">{activity.title}</h3>
+                          <Badge variant="neutral">
+                            {activity.minutes} min
+                          </Badge>
+                        </div>
+                        <p className="mt-2 text-xs leading-relaxed">
+                          <strong>Ella:</strong> {activity.child}
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-[#536058]">
+                          <strong>Tú:</strong> {activity.adult}
+                        </p>
+                        {activity.dogs && (
+                          <p className="mt-1 text-xs leading-relaxed text-[#536058]">
+                            <strong>Con perras:</strong> {activity.dogs}
+                          </p>
+                        )}
+                      </article>
+                    ))}
+                    <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border border-[#CBE0D8] bg-[#F6FAF8] px-3.5">
+                      <input
+                        type="checkbox"
+                        checked={state.familyPlay.complementaryGameDone}
+                        onChange={() =>
+                          toggleFamilyPlayBlock("complementaryGame")
+                        }
+                        className="size-5 accent-[#3E6B5C]"
+                      />
+                      <span className="text-xs font-semibold">
+                        Compartimos un rato hoy
+                      </span>
+                    </label>
+                  </>
+                );
+              })()}
+            </CardContent>
+          </Card>
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {PRACTICAL_ACTIVITIES.map((act) => (
+              <Card key={act.id}>
+                <CardContent className="space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge variant="amber">{act.bestMoment}</Badge>
+                    <Badge variant="neutral">{act.durationLabel}</Badge>
+                  </div>
+                  <h3 className="text-sm font-bold">{act.title}</h3>
+                  <p className="text-xs text-[#536058]">{act.objective}</p>
+                  <ol className="space-y-1 text-xs text-[#36423B]">
+                    {act.steps.map((step, index) => (
+                      <li key={index}>
+                        <strong>{index + 1}.</strong> {step}
+                      </li>
+                    ))}
+                  </ol>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <Card>
+            <CardContent className="space-y-2">
+              <h3 className="text-xs font-bold">Referencias</h3>
+              <div className="flex flex-wrap gap-x-3 gap-y-2">
+                {FAMILY_PLAY_SOURCES.map((source) => (
+                  <a
+                    key={source.url}
+                    href={source.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs text-[#3E6B5C] underline"
+                  >
+                    {source.label}
+                  </a>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         </div>
       )}
 
@@ -459,5 +722,76 @@ export function PlanPage() {
         </div>
       )}
     </div>
+  );
+}
+
+function DevelopmentObservationEditor({
+  itemId,
+  label,
+  note,
+  savedStatus,
+  savedNotes,
+  onSave,
+}: {
+  itemId: string;
+  label: string;
+  note?: string;
+  savedStatus: "not_tried" | "practicing" | "observed";
+  savedNotes: string;
+  onSave: (
+    itemId: string,
+    observation: { status: "not_tried" | "practicing" | "observed"; notes: string }
+  ) => void;
+}) {
+  const [status, setStatus] = useState(savedStatus);
+  const [notes, setNotes] = useState(savedNotes);
+
+  return (
+    <details className="rounded-xl bg-[#FAF8F5] p-3">
+      <summary className="min-h-10 cursor-pointer text-xs font-semibold">
+        {label}
+      </summary>
+      {note && <p className="mb-2 text-[11px] text-[#536058]">{note}</p>}
+      <label className="block text-[11px] font-semibold">
+        Estado
+        <select
+          value={status}
+          onChange={(event) => {
+            const value = event.currentTarget.value;
+            if (
+              value === "not_tried" ||
+              value === "practicing" ||
+              value === "observed"
+            ) {
+              setStatus(value);
+            }
+          }}
+          className="mt-1 min-h-11 w-full rounded-xl border border-[#DDD6CA] bg-white px-3"
+        >
+          <option value="not_tried">Aún no</option>
+          <option value="practicing">En práctica</option>
+          <option value="observed">Observado</option>
+        </select>
+      </label>
+      <label className="mt-2 block text-[11px] font-semibold">
+        Nota opcional
+        <textarea
+          value={notes}
+          onChange={(event) => setNotes(event.target.value)}
+          maxLength={500}
+          rows={2}
+          className="mt-1 w-full rounded-xl border border-[#DDD6CA] bg-white p-2.5"
+          placeholder="Contexto de una observación espontánea"
+        />
+      </label>
+      <Button
+        type="button"
+        size="sm"
+        className="mt-2"
+        onClick={() => onSave(itemId, { status, notes })}
+      >
+        Guardar nota
+      </Button>
+    </details>
   );
 }
