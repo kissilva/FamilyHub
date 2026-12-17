@@ -1,4 +1,4 @@
-import { idbGet, idbSet } from "@/lib/idb";
+import { idbGet, idbSet } from "./idb";
 
 export type NutritionJsonValue =
   | string
