@@ -1,4 +1,4 @@
-import { parseFenixNutritionSummary } from "../src/lib/fenixNutrition.js";
+import { parseFenixNutritionSummary } from "../src/lib/fenixNutritionContract.js";
 
 interface VercelRequest {
   method?: string;
