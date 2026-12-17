@@ -68,6 +68,7 @@ describe("Cálculos evolutivos y estado inicial", () => {
         developmentObservations: {
           runs: { status: "observed", notes: "Lo notamos jugando." },
         },
+        skillPlaybookChecks: { "play-lang-mystery-bag": true },
       },
     });
 
@@ -77,6 +78,9 @@ describe("Cálculos evolutivos y estado inicial", () => {
     expect(normalized.familyPlay.developmentObservations.runs).toEqual({
       status: "observed",
       notes: "Lo notamos jugando.",
+    });
+    expect(normalized.familyPlay.skillPlaybookChecks).toEqual({
+      "play-lang-mystery-bag": true,
     });
   });
 
@@ -91,6 +95,24 @@ describe("Cálculos evolutivos y estado inicial", () => {
       complementaryGameDone: false,
       completedRoutineAnchorIds: [],
       developmentObservations: {},
+      skillPlaybookChecks: {},
+    });
+  });
+
+  it("descarta checks de playbooks malformados y conserva los válidos", () => {
+    const normalized = normalizeFamilyState({
+      ...INITIAL_FAMILY_STATE,
+      familyPlay: {
+        ...INITIAL_FAMILY_STATE.familyPlay,
+        skillPlaybookChecks: {
+          "skill-hand-street": true,
+          "skill-car-seat": "yes",
+        } as unknown as Record<string, boolean>,
+      },
+    });
+
+    expect(normalized.familyPlay.skillPlaybookChecks).toEqual({
+      "skill-hand-street": true,
     });
   });
 });

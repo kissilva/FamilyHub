@@ -1031,6 +1031,7 @@ No buscamos hijos obedientes por miedo ni perfectos: buscamos personas con crite
     complementaryGameDone: false,
     completedRoutineAnchorIds: [],
     developmentObservations: {},
+    skillPlaybookChecks: {},
   },
   libraryItems: INITIAL_FAMILY_LIBRARY,
   petTraining: INITIAL_PET_TRAINING,

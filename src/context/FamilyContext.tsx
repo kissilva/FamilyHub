@@ -114,6 +114,7 @@ interface FamilyContextValue {
   toggleFamilyPlayBlock: (
     block: "animalMovement" | "complementaryGame"
   ) => void;
+  toggleSkillPlaybookCheck: (itemId: string) => void;
   toggleFamilyRoutineAnchor: (anchorId: string) => void;
   updateDevelopmentObservation: (
     itemId: string,
@@ -761,6 +762,19 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
+  const toggleSkillPlaybookCheck = useCallback((itemId: string) => {
+    setState((prev) => ({
+      ...prev,
+      familyPlay: {
+        ...prev.familyPlay,
+        skillPlaybookChecks: {
+          ...prev.familyPlay.skillPlaybookChecks,
+          [itemId]: !prev.familyPlay.skillPlaybookChecks[itemId],
+        },
+      },
+    }));
+  }, []);
+
   const toggleFamilyRoutineAnchor = useCallback((anchorId: string) => {
     setState((prev) => {
       const completed = prev.familyPlay.completedRoutineAnchorIds;
@@ -904,6 +918,7 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
         updateWeeklyReflection,
         updateMarianaStimulation,
         toggleFamilyPlayBlock,
+        toggleSkillPlaybookCheck,
         toggleFamilyRoutineAnchor,
         updateDevelopmentObservation,
         incrementMarianaStory,

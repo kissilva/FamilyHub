@@ -293,6 +293,7 @@ export interface FamilyPlayProgress {
   complementaryGameDone: boolean;
   completedRoutineAnchorIds: string[];
   developmentObservations: Record<string, DevelopmentObservation>;
+  skillPlaybookChecks: Record<string, boolean>;
 }
 
 export interface MarianaStoryItem {

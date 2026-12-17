@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Sun,
   CalendarDays,
@@ -11,6 +12,7 @@ import {
   HeartHandshake,
   ChevronDown,
   ChevronUp,
+  ShieldCheck,
 } from "lucide-react";
 import { useFamily } from "@/context/FamilyContext";
 import {
@@ -21,6 +23,11 @@ import {
   FAMILY_DAILY_ROUTINE,
   type RoutinePeriod,
 } from "@/data/fenixFamilyPlay";
+import {
+  MASTER_ROUTINES,
+  SCREEN_AND_SKILLS_GUIDE,
+  SOS_PROTOCOLS,
+} from "@/data/auditedFamilyProtocols";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -40,7 +47,9 @@ export function RoutinesPage() {
     addJournalEntry,
   } = useFamily();
 
-  const [tab, setTab] = useState<"diaria" | "semanal" | "reflexion">("diaria");
+  const [tab, setTab] = useState<
+    "diaria" | "semanal" | "reflexion" | "protocolos"
+  >("diaria");
   const [affirmationIdx, setAffirmationIdx] = useState(() => {
     const day = Math.floor(
       (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) /
@@ -122,7 +131,7 @@ export function RoutinesPage() {
       </section>
 
       {/* Tabs */}
-      <div className="grid grid-cols-3 gap-1.5 bg-[#EFECE6] p-1 rounded-2xl">
+      <div className="grid grid-cols-4 gap-1.5 bg-[#EFECE6] p-1 rounded-2xl">
         {(
           [
             {
@@ -136,6 +145,7 @@ export function RoutinesPage() {
               icon: CalendarDays,
             },
             { id: "reflexion", label: "Reflexión", icon: HeartHandshake },
+            { id: "protocolos", label: "Protocolos", icon: ShieldCheck },
           ] as const
         ).map(({ id, label, icon: Icon }) => (
           <button
@@ -452,6 +462,143 @@ export function RoutinesPage() {
             )}
           </Card>
         </div>
+      )}
+
+      {tab === "protocolos" && (
+        <section className="space-y-4">
+          <div className="flex flex-col gap-3 rounded-2xl border border-[#E7E2DA] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-sm font-bold">
+                Protocolos familiares auditados
+              </h2>
+              <p className="mt-1 text-xs text-[#536058]">
+                Guías prácticas y límites de seguridad; no sustituyen orientación pediátrica o veterinaria.
+              </p>
+            </div>
+            <Link
+              to="/asesor"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#3E6B5C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2F5347]"
+            >
+              Consultar al Asesor
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+            {MASTER_ROUTINES.map((routine) => (
+              <article
+                key={routine.id}
+                className="rounded-2xl border border-[#E7E2DA] bg-white p-4"
+              >
+                <h3 className="text-sm font-bold">{routine.title}</h3>
+                <p className="mt-1 text-xs text-[#536058]">
+                  {routine.targetContext}
+                </p>
+                <p className="mt-3 rounded-xl bg-[#F6FAF8] p-3 text-xs leading-relaxed text-[#2F5347]">
+                  <strong>Regla de oro:</strong> {routine.goldenRule}
+                </p>
+                <ol className="mt-3 space-y-3">
+                  {routine.steps.map((step) => (
+                    <li key={step.order} className="text-xs leading-relaxed">
+                      <p className="font-semibold">
+                        {step.order}. {step.timeOrCue}
+                      </p>
+                      <p className="text-[#36423B]">{step.action}</p>
+                      <p className="mt-1 text-[#536058]">
+                        <strong>Seguridad:</strong> {step.safetyOrBoundaryNote}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-3 text-[10px] text-[#536058]">
+                  Fuente: {routine.source}
+                </p>
+              </article>
+            ))}
+          </div>
+
+          <div>
+            <h2 className="mb-2 text-sm font-bold">Protocolos SOS</h2>
+            <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+              {SOS_PROTOCOLS.map((protocol) => (
+                <details
+                  key={protocol.id}
+                  className="rounded-2xl border border-[#E7E2DA] bg-white p-4"
+                >
+                  <summary className="min-h-11 cursor-pointer text-sm font-semibold">
+                    {protocol.title}
+                  </summary>
+                  <div className="space-y-2 text-xs leading-relaxed text-[#36423B]">
+                    <p><strong>Disparador:</strong> {protocol.trigger}</p>
+                    <p>
+                      <strong>Acción inmediata:</strong>{" "}
+                      {protocol.immediatePhysicalAction}
+                    </p>
+                    <p><strong>Frase:</strong> {protocol.exactScript}</p>
+                    <p><strong>Plan B:</strong> {protocol.planB}</p>
+                    <p>
+                      <strong>Prevención:</strong>{" "}
+                      {protocol.preventionForTomorrow}
+                    </p>
+                    <p className="text-[10px] text-[#536058]">
+                      Fuente: {protocol.source}
+                    </p>
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {SCREEN_AND_SKILLS_GUIDE.screenRules.map((rule) => (
+              <article
+                key={rule.ageRange}
+                className="rounded-2xl border border-[#E7E2DA] bg-white p-4"
+              >
+                <h3 className="text-sm font-bold">
+                  Pantallas · {rule.ageRange}
+                </h3>
+                <p className="mt-1 text-xs">
+                  <strong>Límite diario:</strong> {rule.dailyLimit}
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-[#536058]">
+                  {rule.allowedUse}
+                </p>
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[#536058]">
+                  {rule.hardNoRules.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+              </article>
+            ))}
+            {SCREEN_AND_SKILLS_GUIDE.skillsByStage.map((stage) => (
+              <article
+                key={stage.ageRange}
+                className="rounded-2xl border border-[#E7E2DA] bg-white p-4"
+              >
+                <h3 className="text-sm font-bold">
+                  Habilidades · {stage.ageRange}
+                </h3>
+                <p className="mt-2 text-xs font-semibold">Enfoques</p>
+                <ul className="list-disc space-y-1 pl-4 text-xs text-[#536058]">
+                  {stage.focusAreas.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+                <p className="mt-2 text-xs font-semibold">Tareas en casa</p>
+                <ul className="list-disc space-y-1 pl-4 text-xs text-[#536058]">
+                  {stage.realisticHomeTasks.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-xs font-semibold">Consultar si observas</p>
+                <ul className="list-disc space-y-1 pl-4 text-xs text-[#536058]">
+                  {stage.redFlagsToConsult.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-[10px] text-[#536058]">
+                  Fuente: {stage.source}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );

@@ -14,6 +14,7 @@ import {
   Plus,
   ShieldCheck,
   Database,
+  ListChecks,
 } from "lucide-react";
 import { useFamily } from "@/context/FamilyContext";
 import { calculateExactAge } from "@/lib/age";
@@ -34,8 +35,27 @@ import {
   WEEKDAYS,
   currentFamilyWeekday,
 } from "@/data/fenixFamilyPlay";
+import {
+  PRACTICAL_SKILL_PLANS,
+  PURPOSEFUL_PLAY_BANK,
+  type PlayArea,
+} from "@/data/skillPlaybooks";
 
-type PlanTab = "etapas" | "mariana" | "actividades" | "guias" | "lecturas";
+type PlanTab =
+  | "etapas"
+  | "mariana"
+  | "actividades"
+  | "guias"
+  | "lecturas"
+  | "habilidades";
+type PlayAreaFilter = "ALL" | PlayArea;
+
+const PLAY_AREA_OPTIONS = [
+  { id: "lenguaje_vocabulario", label: "Lenguaje y vocabulario" },
+  { id: "motricidad_fina", label: "Motricidad fina" },
+  { id: "regulacion_emocional", label: "Regulación emocional" },
+  { id: "juego_autonomo", label: "Juego autónomo" },
+] as const satisfies readonly { id: PlayArea; label: string }[];
 
 function WeekdaySelector({
   selectedDay,
@@ -74,6 +94,7 @@ export function PlanPage() {
     incrementMarianaStory,
     addMarianaStory,
     toggleFamilyPlayBlock,
+    toggleSkillPlaybookCheck,
     updateDevelopmentObservation,
   } = useFamily();
 
@@ -86,6 +107,11 @@ export function PlanPage() {
     "ALL"
   );
   const [selectedWeekday, setSelectedWeekday] = useState(currentFamilyWeekday);
+  const [playAreaFilter, setPlayAreaFilter] = useState<PlayAreaFilter>("ALL");
+  const playbookItems = [...PRACTICAL_SKILL_PLANS, ...PURPOSEFUL_PLAY_BANK];
+  const completedPlaybookItems = playbookItems.filter(
+    (item) => state.familyPlay.skillPlaybookChecks[item.id]
+  ).length;
 
   const mariana = state.children.find((c) => c.id === "child-mariana");
   const marianaAge = useMemo(
@@ -120,8 +146,8 @@ export function PlanPage() {
         </p>
       </div>
 
-      {/* 5 Inner Tabs */}
-      <div className="grid grid-cols-5 gap-1 bg-[#EFECE6] p-1 rounded-2xl">
+      {/* 6 Inner Tabs */}
+      <div className="grid grid-cols-3 gap-1 bg-[#EFECE6] p-1 rounded-2xl sm:grid-cols-6">
         {(
           [
             { id: "etapas", label: "Etapas", icon: Layers },
@@ -129,6 +155,7 @@ export function PlanPage() {
             { id: "actividades", label: "Activ.", icon: Sparkles },
             { id: "guias", label: "Guías", icon: BookMarked },
             { id: "lecturas", label: "Lecturas", icon: BookOpen },
+            { id: "habilidades", label: "Habilidades y Juegos", icon: ListChecks },
           ] as const
         ).map(({ id, label, icon: Icon }) => (
           <button
@@ -719,6 +746,136 @@ export function PlanPage() {
                 </Card>
               ))}
           </div>
+        </div>
+      )}
+
+      {activeTab === "habilidades" && (
+        <div className="space-y-4">
+          <Card className="bg-[#F6FAF8] border-[#CBE0D8]">
+            <CardContent className="flex items-center justify-between gap-3 py-3.5">
+              <div>
+                <h2 className="text-sm font-bold text-[#2F5347]">
+                  Habilidades y Juegos · 18–36 meses
+                </h2>
+                <p className="mt-1 text-[11px] text-[#536058]">
+                  Contenido incluido en la app; funciona sin conexión.
+                </p>
+              </div>
+              <Badge>
+                {completedPlaybookItems}/{playbookItems.length} practicados
+              </Badge>
+            </CardContent>
+          </Card>
+
+          <section className="space-y-3">
+            <h2 className="text-base font-bold">Habilidades prácticas</h2>
+            {PRACTICAL_SKILL_PLANS.map((plan) => (
+              <Card key={plan.id}>
+                <CardContent className="space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <Badge variant="neutral">{plan.ageWindow}</Badge>
+                      <h3 className="mt-1 text-sm font-bold">{plan.title}</h3>
+                    </div>
+                    <label className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-xs font-semibold">
+                      <input
+                        type="checkbox"
+                        checked={state.familyPlay.skillPlaybookChecks[plan.id] === true}
+                        onChange={() => toggleSkillPlaybookCheck(plan.id)}
+                        className="size-5 accent-[#3E6B5C]"
+                      />
+                      Practicada
+                    </label>
+                  </div>
+                  <details className="rounded-xl bg-[#FAF8F5] p-3">
+                    <summary className="min-h-10 cursor-pointer text-xs font-semibold">
+                      Ver señales de preparación y pasos
+                    </summary>
+                    <div className="space-y-2 pt-2 text-xs">
+                      <div>
+                        <p className="font-bold">Señales de preparación</p>
+                        <ul className="list-disc space-y-1 pl-5 text-[#536058]">
+                          {plan.readinessCues.map((cue) => <li key={cue}>{cue}</li>)}
+                        </ul>
+                      </div>
+                      <ol className="list-decimal space-y-1 pl-5">
+                        {plan.stepsToTeach.map((step) => <li key={step}>{step}</li>)}
+                      </ol>
+                      <p><strong>Práctica de 5 min:</strong> {plan.dailyPractice5Min}</p>
+                      <p className="text-[#6E2B1F]">
+                        <strong>Evitar:</strong> {plan.commonMistakeToAvoid}
+                      </p>
+                      <p className="text-[11px] text-[#536058]">Fuente: {plan.source}</p>
+                    </div>
+                  </details>
+                </CardContent>
+              </Card>
+            ))}
+          </section>
+
+          <section className="space-y-3">
+            <div>
+              <h2 className="text-base font-bold">Juegos con propósito</h2>
+              <p className="text-xs text-[#536058]">
+                Filtra las propuestas por área; materiales de casa y sin conexión.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  { id: "ALL", label: "Todas las áreas" },
+                  ...PLAY_AREA_OPTIONS,
+                ] as const
+              ).map((filter) => (
+                <Button
+                  key={filter.id}
+                  type="button"
+                  size="sm"
+                  variant={playAreaFilter === filter.id ? "default" : "outline"}
+                  aria-pressed={playAreaFilter === filter.id}
+                  onClick={() => setPlayAreaFilter(filter.id)}
+                >
+                  {filter.label}
+                </Button>
+              ))}
+            </div>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {PURPOSEFUL_PLAY_BANK
+                .filter((game) => playAreaFilter === "ALL" || game.area === playAreaFilter)
+                .map((game) => (
+                  <Card key={game.id}>
+                    <CardContent className="space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <Badge>
+                            {PLAY_AREA_OPTIONS.find((area) => area.id === game.area)?.label}
+                          </Badge>
+                          <h3 className="mt-1 text-sm font-bold">{game.title}</h3>
+                        </div>
+                        <Badge variant="neutral">{game.durationMin} min</Badge>
+                      </div>
+                      <p className="text-xs"><strong>Materiales:</strong> {game.materialsAtHome.join(", ")}</p>
+                      <ol className="list-decimal space-y-1 pl-5 text-xs text-[#36423B]">
+                        {game.howToPlay.map((step) => <li key={step}>{step}</li>)}
+                      </ol>
+                      <p className="text-xs text-[#2F5347]">
+                        <strong>Desarrolla:</strong> {game.skillDeveloped}
+                      </p>
+                      <p className="text-[11px] text-[#536058]">Fuente: {game.source}</p>
+                      <label className="flex min-h-11 cursor-pointer items-center gap-2 border-t border-[#EFECE6] pt-2 text-xs font-semibold">
+                        <input
+                          type="checkbox"
+                          checked={state.familyPlay.skillPlaybookChecks[game.id] === true}
+                          onChange={() => toggleSkillPlaybookCheck(game.id)}
+                          className="size-5 accent-[#3E6B5C]"
+                        />
+                        Juego practicado
+                      </label>
+                    </CardContent>
+                  </Card>
+                ))}
+            </div>
+          </section>
         </div>
       )}
     </div>

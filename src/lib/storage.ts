@@ -78,6 +78,7 @@ export function normalizeFamilyState(parsed?: Partial<FamilyState> | null): Fami
   const sameFamilyPlayDay = savedFamilyPlay?.lastDailyResetDate === todayIso;
   const savedObservations = savedFamilyPlay?.developmentObservations ?? {};
   const developmentObservations: Record<string, DevelopmentObservation> = {};
+  const skillPlaybookChecks: Record<string, boolean> = {};
   for (const [itemId, observation] of Object.entries(savedObservations)) {
     if (
       observation &&
@@ -88,6 +89,13 @@ export function normalizeFamilyState(parsed?: Partial<FamilyState> | null): Fami
         status: observation.status,
         notes: observation.notes,
       };
+    }
+  }
+  for (const [itemId, checked] of Object.entries(
+    savedFamilyPlay?.skillPlaybookChecks ?? {}
+  )) {
+    if (typeof checked === "boolean") {
+      skillPlaybookChecks[itemId] = checked;
     }
   }
   const routinesWithReset =
@@ -132,6 +140,7 @@ export function normalizeFamilyState(parsed?: Partial<FamilyState> | null): Fami
           )
         : [],
       developmentObservations,
+        skillPlaybookChecks,
     },
     libraryItems: parsed.libraryItems?.length
       ? parsed.libraryItems
