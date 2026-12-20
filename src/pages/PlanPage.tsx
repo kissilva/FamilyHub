@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Compass,
   Layers,
@@ -98,7 +99,22 @@ export function PlanPage() {
     updateDevelopmentObservation,
   } = useFamily();
 
-  const [activeTab, setActiveTab] = useState<PlanTab>("etapas");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawTab = searchParams.get("tab");
+  const activeTab: PlanTab =
+    rawTab === "etapas" ||
+    rawTab === "mariana" ||
+    rawTab === "actividades" ||
+    rawTab === "guias" ||
+    rawTab === "lecturas" ||
+    rawTab === "habilidades"
+      ? rawTab
+      : "etapas";
+  const setActiveTab = (nextTab: PlanTab) => {
+    setSearchParams(nextTab === "etapas" ? {} : { tab: nextTab }, {
+      replace: true,
+    });
+  };
   const [newStory, setNewStory] = useState("");
   const [expandedGuideId, setExpandedGuideId] = useState<string | null>(
     EVIDENCE_GUIDES[0]?.id ?? null

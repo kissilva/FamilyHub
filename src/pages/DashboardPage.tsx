@@ -13,6 +13,8 @@ import {
   BellRing,
   Heart,
   Calendar,
+  ShieldCheck,
+  ListChecks,
 } from "lucide-react";
 import { useFamily } from "@/context/FamilyContext";
 import {
@@ -371,10 +373,42 @@ export function DashboardPage() {
       </section>
 
       {/* Shortcuts */}
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <Link
+          to="/rutinas?tab=protocolos"
+          className="bg-[#FFF6F4] rounded-2xl p-4 border border-[#F0C2B5] flex items-center justify-between gap-2"
+        >
+          <div className="flex items-center gap-3">
+            <ShieldCheck className="w-5 h-5 text-[#C0503A]" />
+            <div>
+              <p className="text-sm font-bold">Protocolos SOS y Rutinas</p>
+              <p className="text-xs text-[#536058]">
+                10 protocolos rápidos y rutinas maestras
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-[#C0503A]" />
+        </Link>
+
+        <Link
+          to="/plan?tab=habilidades"
+          className="bg-gradient-to-r from-[#EAF2EF] to-[#FDF3E7] rounded-2xl p-4 border border-[#DCD6CB] flex items-center justify-between gap-2"
+        >
+          <div className="flex items-center gap-3">
+            <ListChecks className="w-5 h-5 text-[#3E6B5C]" />
+            <div>
+              <p className="text-sm font-bold">Habilidades y Juegos</p>
+              <p className="text-xs text-[#536058]">
+                6 planes prácticos y 12 juegos con propósito
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-[#3E6B5C]" />
+        </Link>
+
         <Link
           to="/plan"
-          className="bg-gradient-to-r from-[#EAF2EF] to-[#FDF3E7] rounded-2xl p-4 border border-[#DCD6CB] flex items-center justify-between gap-2"
+          className="bg-white rounded-2xl p-4 border border-[#E7E2DA] flex items-center justify-between gap-2"
         >
           <div className="flex items-center gap-3">
             <Compass className="w-5 h-5 text-[#3E6B5C]" />

@@ -3,8 +3,10 @@ import type {
   ChildProfile,
   DevelopmentObservation,
   FamilyState,
+  FlexibleRoutinesState,
   ManualSection,
   Pet,
+  RoutineHabit,
 } from "@/types/family";
 import { idbDelete, idbGet, idbSet } from "./idb";
 import { isSupabaseConfigured } from "./supabase";
@@ -70,10 +72,67 @@ function mergeManual(savedSections?: ManualSection[]): ManualSection[] {
   });
 }
 
+function mergeHabits(
+  defaults: RoutineHabit[],
+  saved?: RoutineHabit[],
+  resetCompleted = false
+): RoutineHabit[] {
+  const savedById = new Map(
+    (Array.isArray(saved) ? saved : []).map((habit) => [habit.id, habit])
+  );
+  const mergedDefaults = defaults.map((def) => {
+    const existing = savedById.get(def.id);
+    return {
+      ...def,
+      completed: resetCompleted ? false : Boolean(existing?.completed),
+    };
+  });
+  const defaultIds = new Set(defaults.map((def) => def.id));
+  const customHabits = (Array.isArray(saved) ? saved : [])
+    .filter((habit) => habit && !defaultIds.has(habit.id))
+    .map((habit) => ({
+      ...habit,
+      completed: resetCompleted ? false : Boolean(habit.completed),
+    }));
+  return [...mergedDefaults, ...customHabits];
+}
+
+function mergeRoutines(
+  savedRoutines: Partial<FlexibleRoutinesState> | undefined,
+  todayIso: string
+): FlexibleRoutinesState {
+  const defaults = INITIAL_FAMILY_STATE.routines;
+  const resetDaily = savedRoutines?.lastDailyResetDate !== todayIso;
+  return {
+    ...defaults,
+    ...savedRoutines,
+    lastDailyResetDate: todayIso,
+    lastWeeklyResetDate:
+      savedRoutines?.lastWeeklyResetDate ?? defaults.lastWeeklyResetDate,
+    dailyHabits: mergeHabits(
+      defaults.dailyHabits,
+      savedRoutines?.dailyHabits,
+      resetDaily
+    ),
+    weeklyHabits: mergeHabits(
+      defaults.weeklyHabits,
+      savedRoutines?.weeklyHabits,
+      false
+    ),
+    weeklyReflectionFeelings:
+      typeof savedRoutines?.weeklyReflectionFeelings === "string"
+        ? savedRoutines.weeklyReflectionFeelings
+        : defaults.weeklyReflectionFeelings,
+    weeklyReflectionNeeds:
+      typeof savedRoutines?.weeklyReflectionNeeds === "string"
+        ? savedRoutines.weeklyReflectionNeeds
+        : defaults.weeklyReflectionNeeds,
+  };
+}
+
 export function normalizeFamilyState(parsed?: Partial<FamilyState> | null): FamilyState {
   if (!parsed) return INITIAL_FAMILY_STATE;
   const todayIso = new Date().toISOString().slice(0, 10);
-  const savedRoutines = parsed.routines ?? INITIAL_FAMILY_STATE.routines;
   const savedFamilyPlay = parsed.familyPlay;
   const sameFamilyPlayDay = savedFamilyPlay?.lastDailyResetDate === todayIso;
   const savedObservations = savedFamilyPlay?.developmentObservations ?? {};
@@ -98,17 +157,7 @@ export function normalizeFamilyState(parsed?: Partial<FamilyState> | null): Fami
       skillPlaybookChecks[itemId] = checked;
     }
   }
-  const routinesWithReset =
-    savedRoutines.lastDailyResetDate !== todayIso
-      ? {
-          ...savedRoutines,
-          lastDailyResetDate: todayIso,
-          dailyHabits: savedRoutines.dailyHabits.map((h) => ({
-            ...h,
-            completed: false,
-          })),
-        }
-      : savedRoutines;
+  const routinesWithReset = mergeRoutines(parsed.routines, todayIso);
 
   return {
     ...INITIAL_FAMILY_STATE,

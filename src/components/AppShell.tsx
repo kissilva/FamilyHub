@@ -13,6 +13,8 @@ import {
   WifiOff,
   Stethoscope,
   ClipboardCheck,
+  ShieldCheck,
+  ListChecks,
 } from "lucide-react";
 import { useFamily } from "@/context/FamilyContext";
 import type { ParentAuthor } from "@/types/family";
@@ -28,6 +30,8 @@ const PRIMARY_NAV = [
 ];
 
 const SECONDARY_NAV = [
+  { href: "/rutinas?tab=protocolos", label: "Protocolos SOS", icon: ShieldCheck },
+  { href: "/plan?tab=habilidades", label: "Habilidades y Juegos", icon: ListChecks },
   { href: "/manual", label: "Manual y Cuidadores", icon: FileText },
   { href: "/salud", label: "Salud PAI", icon: Stethoscope },
   { href: "/revision", label: "Revisión Trimestral", icon: ClipboardCheck },
@@ -35,7 +39,8 @@ const SECONDARY_NAV = [
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const currentLocation = `${pathname}${search}`;
   const { state, cloudSyncStatus, setActiveParent } = useFamily();
   const [isOffline, setIsOffline] = useState(
     typeof navigator !== "undefined" ? !navigator.onLine : false
@@ -96,7 +101,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <div className="pt-4 mt-4 border-t border-[#EFECE6] space-y-1">
               {SECONDARY_NAV.map(({ href, label, icon: Icon }) => {
-                const active = pathname === href;
+                const active = href.includes("?")
+                  ? currentLocation === href
+                  : pathname === href;
                 return (
                   <Link
                     key={href}

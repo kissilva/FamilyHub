@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   Sun,
   CalendarDays,
@@ -47,9 +47,22 @@ export function RoutinesPage() {
     addJournalEntry,
   } = useFamily();
 
-  const [tab, setTab] = useState<
-    "diaria" | "semanal" | "reflexion" | "protocolos"
-  >("diaria");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawTab = searchParams.get("tab");
+  const tab: "diaria" | "semanal" | "reflexion" | "protocolos" =
+    rawTab === "semanal" ||
+    rawTab === "reflexion" ||
+    rawTab === "protocolos" ||
+    rawTab === "diaria"
+      ? rawTab
+      : "diaria";
+  const setTab = (
+    nextTab: "diaria" | "semanal" | "reflexion" | "protocolos"
+  ) => {
+    setSearchParams(nextTab === "diaria" ? {} : { tab: nextTab }, {
+      replace: true,
+    });
+  };
   const [affirmationIdx, setAffirmationIdx] = useState(() => {
     const day = Math.floor(
       (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) /

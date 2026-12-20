@@ -3,6 +3,11 @@ import { render, screen } from "@testing-library/react";
 import { calculateExactAge, calculateSecondBabyStatus } from "../lib/age";
 import { normalizeFamilyState } from "../lib/storage";
 import { INITIAL_FAMILY_STATE } from "../data/initialData";
+import { MASTER_ROUTINES, SOS_PROTOCOLS } from "../data/auditedFamilyProtocols";
+import {
+  PRACTICAL_SKILL_PLANS,
+  PURPOSEFUL_PLAY_BANK,
+} from "../data/skillPlaybooks";
 import App from "../App";
 
 describe("Cálculos evolutivos y estado inicial", () => {
@@ -114,6 +119,41 @@ describe("Cálculos evolutivos y estado inicial", () => {
     expect(normalized.familyPlay.skillPlaybookChecks).toEqual({
       "skill-hand-street": true,
     });
+  });
+
+  it("siempre restaura rutinas base ante un estado guardado vacío y conserva catálogos offline", () => {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const normalized = normalizeFamilyState({
+      ...INITIAL_FAMILY_STATE,
+      routines: {
+        lastDailyResetDate: todayIso,
+        lastWeeklyResetDate: todayIso,
+        dailyHabits: [
+          {
+            id: INITIAL_FAMILY_STATE.routines.dailyHabits[0].id,
+            frequency: "daily",
+            title: INITIAL_FAMILY_STATE.routines.dailyHabits[0].title,
+            category: INITIAL_FAMILY_STATE.routines.dailyHabits[0].category,
+            completed: true,
+          },
+        ],
+        weeklyHabits: [],
+        weeklyReflectionFeelings: "",
+        weeklyReflectionNeeds: "",
+      },
+    });
+
+    expect(normalized.routines.dailyHabits.length).toBe(
+      INITIAL_FAMILY_STATE.routines.dailyHabits.length
+    );
+    expect(normalized.routines.dailyHabits[0].completed).toBe(true);
+    expect(normalized.routines.weeklyHabits.length).toBe(
+      INITIAL_FAMILY_STATE.routines.weeklyHabits.length
+    );
+    expect(MASTER_ROUTINES.length).toBeGreaterThan(0);
+    expect(SOS_PROTOCOLS.length).toBe(10);
+    expect(PRACTICAL_SKILL_PLANS.length).toBe(6);
+    expect(PURPOSEFUL_PLAY_BANK.length).toBe(12);
   });
 });
 
