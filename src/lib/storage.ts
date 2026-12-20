@@ -2,6 +2,7 @@ import { INITIAL_FAMILY_STATE } from "@/data/initialData";
 import type {
   ChildProfile,
   DevelopmentObservation,
+  EmergencyContact,
   FamilyState,
   FlexibleRoutinesState,
   ManualSection,
@@ -69,6 +70,26 @@ function mergeManual(savedSections?: ManualSection[]): ManualSection[] {
   return INITIAL_FAMILY_STATE.manualSections.map((def) => {
     const existing = savedSections.find((s) => s.slug === def.slug);
     return existing ?? def;
+  });
+}
+
+function mergeEmergencyContacts(
+  saved?: EmergencyContact[]
+): EmergencyContact[] {
+  const defaults = INITIAL_FAMILY_STATE.emergencyContacts ?? [];
+  if (!Array.isArray(saved) || saved.length === 0) return defaults;
+  const savedById = new Map(saved.map((item) => [item.id, item]));
+  return defaults.map((def) => {
+    const existing = savedById.get(def.id);
+    if (!existing) return def;
+    return {
+      ...def,
+      ...existing,
+      phone: typeof existing.phone === "string" ? existing.phone : def.phone,
+      address:
+        typeof existing.address === "string" ? existing.address : def.address,
+      name: typeof existing.name === "string" ? existing.name : def.name,
+    };
   });
 }
 
@@ -195,6 +216,7 @@ export function normalizeFamilyState(parsed?: Partial<FamilyState> | null): Fami
       ? parsed.libraryItems
       : INITIAL_FAMILY_STATE.libraryItems,
     petTraining: parsed.petTraining ?? INITIAL_FAMILY_STATE.petTraining,
+    emergencyContacts: mergeEmergencyContacts(parsed.emergencyContacts),
   };
 }
 

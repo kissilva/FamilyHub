@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   Compass,
   Layers,
@@ -153,13 +153,23 @@ export function PlanPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-bold flex items-center gap-2">
-          <Compass className="w-5 h-5 text-[#3E6B5C]" />
-          Crianza, Mariana y Lecturas
-        </h1>
-        <p className="text-xs text-[#536058] mt-0.5">
-          Etapas 0–18 años, Espacio de Mariana, guías offline y vista federada con Mastery Hub.
-        </p>
+        <div className="flex items-start justify-between gap-2 flex-wrap">
+          <div>
+            <h1 className="text-xl font-bold flex items-center gap-2">
+              <Compass className="w-5 h-5 text-[#3E6B5C]" />
+              Crianza, Mariana y Lecturas
+            </h1>
+            <p className="text-xs text-[#536058] mt-0.5">
+              Etapas 0–18 años, Espacio de Mariana, guías offline y vista federada con Mastery Hub.
+            </p>
+          </div>
+          <Link
+            to="/rutinas?tab=protocolos"
+            className="min-h-11 px-3.5 rounded-2xl bg-[#FFF6F4] border border-[#F0C2B5] text-xs font-semibold text-[#8E2A17] flex items-center gap-1.5 shrink-0"
+          >
+            <ShieldCheck className="w-4 h-4" /> Protocolos SOS y Batallas
+          </Link>
+        </div>
       </div>
 
       {/* 6 Inner Tabs */}

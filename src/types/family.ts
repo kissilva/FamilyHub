@@ -355,6 +355,18 @@ export interface PetTrainingState {
   groomingTasks: PetGroomingTask[];
 }
 
+export type EmergencyContactKind = "pediatrician" | "eps_er" | "vet_24h";
+
+export interface EmergencyContact {
+  id: string;
+  kind: EmergencyContactKind;
+  label: string;
+  name: string;
+  phone: string;
+  address: string;
+  notes?: string;
+}
+
 export interface FamilyState {
   familyName: string;
   parents: ["Andrés", "Viviana"];
@@ -370,4 +382,5 @@ export interface FamilyState {
   familyPlay: FamilyPlayProgress;
   libraryItems: FamilyLibraryItem[];
   petTraining: PetTrainingState;
+  emergencyContacts?: EmergencyContact[];
 }

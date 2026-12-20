@@ -30,6 +30,7 @@ import type {
   ChildHealthProfile,
   ChildProfile,
   DevelopmentObservation,
+  EmergencyContact,
   FamilyLibraryItem,
   FamilyState,
   JournalEntry,
@@ -125,6 +126,10 @@ interface FamilyContextValue {
   cyclePetCommandStatus: (commandId: string) => void;
   cyclePetGoalStatus: (goalId: string) => void;
   togglePetGroomingTask: (taskId: string) => void;
+  updateEmergencyContact: (
+    contactId: string,
+    patch: Partial<Pick<EmergencyContact, "name" | "phone" | "address" | "notes">>
+  ) => void;
   resetDemoData: () => Promise<void>;
 }
 
@@ -875,6 +880,25 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
+  const updateEmergencyContact = useCallback(
+    (
+      contactId: string,
+      patch: Partial<Pick<EmergencyContact, "name" | "phone" | "address" | "notes">>
+    ) => {
+      setState((prev) => {
+        const current =
+          prev.emergencyContacts ?? INITIAL_FAMILY_STATE.emergencyContacts ?? [];
+        return {
+          ...prev,
+          emergencyContacts: current.map((contact) =>
+            contact.id === contactId ? { ...contact, ...patch } : contact
+          ),
+        };
+      });
+    },
+    []
+  );
+
   const resetDemoData = useCallback(async () => {
     const fresh = await resetOfflineFamilyState();
     setState(fresh);
@@ -926,6 +950,7 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
         cyclePetCommandStatus,
         cyclePetGoalStatus,
         togglePetGroomingTask,
+        updateEmergencyContact,
         resetDemoData,
       }}
     >

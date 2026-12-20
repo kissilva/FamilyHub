@@ -3,7 +3,11 @@ import { render, screen } from "@testing-library/react";
 import { calculateExactAge, calculateSecondBabyStatus } from "../lib/age";
 import { normalizeFamilyState } from "../lib/storage";
 import { INITIAL_FAMILY_STATE } from "../data/initialData";
-import { MASTER_ROUTINES, SOS_PROTOCOLS } from "../data/auditedFamilyProtocols";
+import {
+  BATTLE_MATRIX,
+  MASTER_ROUTINES,
+  SOS_PROTOCOLS,
+} from "../data/auditedFamilyProtocols";
 import {
   PRACTICAL_SKILL_PLANS,
   PURPOSEFUL_PLAY_BANK,
@@ -151,7 +155,20 @@ describe("Cálculos evolutivos y estado inicial", () => {
       INITIAL_FAMILY_STATE.routines.weeklyHabits.length
     );
     expect(MASTER_ROUTINES.length).toBeGreaterThan(0);
-    expect(SOS_PROTOCOLS.length).toBe(10);
+    expect(SOS_PROTOCOLS.length).toBe(17);
+    expect(
+      SOS_PROTOCOLS.every(
+        (p) =>
+          Boolean(p.immediatePhysicalAction) &&
+          Boolean(p.exactScript) &&
+          Boolean(p.planB) &&
+          Boolean(p.preventionForTomorrow) &&
+          Boolean(p.source)
+      )
+    ).toBe(true);
+    expect(BATTLE_MATRIX.nonNegotiables.length).toBe(5);
+    expect(BATTLE_MATRIX.unnecessaryBattles.length).toBe(5);
+    expect(normalized.emergencyContacts?.length).toBe(3);
     expect(PRACTICAL_SKILL_PLANS.length).toBe(6);
     expect(PURPOSEFUL_PLAY_BANK.length).toBe(12);
   });

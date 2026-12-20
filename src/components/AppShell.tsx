@@ -15,10 +15,12 @@ import {
   ClipboardCheck,
   ShieldCheck,
   ListChecks,
+  PhoneCall,
 } from "lucide-react";
 import { useFamily } from "@/context/FamilyContext";
 import type { ParentAuthor } from "@/types/family";
 import { cn } from "@/lib/utils";
+import { EmergencyDrawer } from "./EmergencyDrawer";
 
 const PRIMARY_NAV = [
   { href: "/", label: "Inicio", icon: Home },
@@ -45,6 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [isOffline, setIsOffline] = useState(
     typeof navigator !== "undefined" ? !navigator.onLine : false
   );
+  const [emergencyOpen, setEmergencyOpen] = useState(false);
 
   useEffect(() => {
     const update = () => setIsOffline(!navigator.onLine);
@@ -124,17 +127,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
         </div>
 
-        <button
-          type="button"
-          onClick={toggleParent}
-          className="w-full min-h-11 flex items-center justify-between px-3.5 rounded-2xl bg-[#FAF8F5] border border-[#E7E2DA] text-xs font-semibold hover:bg-[#EFECE6] transition"
-        >
-          <span className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#3E6B5C]" />
-            Perfil: {state.activeParent}
-          </span>
-          <span className="text-[11px] text-[#536058]">Cambiar</span>
-        </button>
+        <div className="space-y-2">
+          <button
+            type="button"
+            onClick={() => setEmergencyOpen(true)}
+            className="w-full min-h-11 flex items-center justify-center gap-2 px-3.5 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-xs font-bold hover:bg-[#FEE2E2] transition"
+          >
+            <PhoneCall className="w-4 h-4 shrink-0" />
+            <span>Emergencias 1-Tap (Offline)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleParent}
+            className="w-full min-h-11 flex items-center justify-between px-3.5 rounded-2xl bg-[#FAF8F5] border border-[#E7E2DA] text-xs font-semibold hover:bg-[#EFECE6] transition"
+          >
+            <span className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#3E6B5C]" />
+              Perfil: {state.activeParent}
+            </span>
+            <span className="text-[11px] text-[#536058]">Cambiar</span>
+          </button>
+        </div>
       </aside>
 
       {/* Main Content Area */}
@@ -174,6 +188,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setEmergencyOpen(true)}
+                aria-label="Ficha de Emergencias 1-Tap"
+                className="min-h-11 px-3 rounded-2xl bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] text-xs font-bold flex items-center gap-1 active:scale-95 transition"
+              >
+                <PhoneCall className="w-3.5 h-3.5" />
+                <span>SOS</span>
+              </button>
+
               <Link
                 to="/manual"
                 aria-label="Manual y Guía para Cuidadores"
@@ -244,6 +268,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </div>
       </nav>
+
+      <EmergencyDrawer
+        open={emergencyOpen}
+        onClose={() => setEmergencyOpen(false)}
+      />
     </div>
   );
 }

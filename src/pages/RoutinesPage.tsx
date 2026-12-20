@@ -13,6 +13,8 @@ import {
   ChevronDown,
   ChevronUp,
   ShieldCheck,
+  Search,
+  Scale,
 } from "lucide-react";
 import { useFamily } from "@/context/FamilyContext";
 import {
@@ -24,9 +26,11 @@ import {
   type RoutinePeriod,
 } from "@/data/fenixFamilyPlay";
 import {
+  BATTLE_MATRIX,
   MASTER_ROUTINES,
   SCREEN_AND_SKILLS_GUIDE,
   SOS_PROTOCOLS,
+  type SosContextTag,
 } from "@/data/auditedFamilyProtocols";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -72,6 +76,27 @@ export function RoutinesPage() {
   });
   const [savedReflection, setSavedReflection] = useState(false);
   const [showEmotionalMap, setShowEmotionalMap] = useState(false);
+  const [sosQuery, setSosQuery] = useState("");
+  const [sosFilter, setSosFilter] = useState<
+    "all" | SosContextTag | "batallas"
+  >("all");
+
+  const filteredSosProtocols = useMemo(() => {
+    if (sosFilter === "batallas") return [];
+    const q = sosQuery.trim().toLowerCase();
+    return SOS_PROTOCOLS.filter((protocol) => {
+      const matchesFilter =
+        sosFilter === "all" || protocol.contextTag === sosFilter;
+      if (!matchesFilter) return false;
+      if (!q) return true;
+      return (
+        protocol.title.toLowerCase().includes(q) ||
+        protocol.trigger.toLowerCase().includes(q) ||
+        protocol.exactScript.toLowerCase().includes(q) ||
+        protocol.immediatePhysicalAction.toLowerCase().includes(q)
+      );
+    });
+  }, [sosFilter, sosQuery]);
 
   const personalDailyHabits = state.routines.dailyHabits.filter(
     (habit) => habit.id !== "rd-4"
@@ -530,35 +555,141 @@ export function RoutinesPage() {
           </div>
 
           <div>
-            <h2 className="mb-2 text-sm font-bold">Protocolos SOS</h2>
-            <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
-              {SOS_PROTOCOLS.map((protocol) => (
-                <details
-                  key={protocol.id}
-                  className="rounded-2xl border border-[#E7E2DA] bg-white p-4"
-                >
-                  <summary className="min-h-11 cursor-pointer text-sm font-semibold">
-                    {protocol.title}
-                  </summary>
-                  <div className="space-y-2 text-xs leading-relaxed text-[#36423B]">
-                    <p><strong>Disparador:</strong> {protocol.trigger}</p>
-                    <p>
-                      <strong>Acción inmediata:</strong>{" "}
-                      {protocol.immediatePhysicalAction}
-                    </p>
-                    <p><strong>Frase:</strong> {protocol.exactScript}</p>
-                    <p><strong>Plan B:</strong> {protocol.planB}</p>
-                    <p>
-                      <strong>Prevención:</strong>{" "}
-                      {protocol.preventionForTomorrow}
-                    </p>
-                    <p className="text-[10px] text-[#536058]">
-                      Fuente: {protocol.source}
+            <div className="mb-3 space-y-2.5">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <h2 className="text-sm font-bold">
+                  Protocolos SOS (accionables en 15 s · {SOS_PROTOCOLS.length})
+                </h2>
+                <div className="relative sm:w-64">
+                  <Search className="w-4 h-4 text-[#536058] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="search"
+                    value={sosQuery}
+                    onChange={(e) => setSosQuery(e.target.value)}
+                    placeholder="Buscar: golpes, pólvora, sueño..."
+                    aria-label="Buscar protocolo SOS"
+                    className="w-full min-h-11 rounded-xl border border-[#E7E2DA] bg-white pl-9 pr-3 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="flex gap-1.5 overflow-x-auto pb-1">
+                {(
+                  [
+                    { id: "all", label: "Todos" },
+                    { id: "crisis_golpes", label: "Crisis/Golpes" },
+                    { id: "calle_salidas", label: "Calle/Salidas" },
+                    { id: "fiestas_dic", label: "Fiestas Dic" },
+                    { id: "sueno", label: "Sueño" },
+                    { id: "rutina_comida", label: "Comida/Transiciones" },
+                    { id: "batallas", label: "Batallas" },
+                  ] as const
+                ).map((chip) => (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    onClick={() => setSosFilter(chip.id)}
+                    className={`min-h-11 shrink-0 rounded-xl px-3 text-xs font-semibold border transition ${
+                      sosFilter === chip.id
+                        ? "bg-[#3E6B5C] text-white border-[#3E6B5C]"
+                        : "bg-white text-[#536058] border-[#E7E2DA] hover:bg-[#FAF8F5]"
+                    }`}
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Matriz de Batallas: visible en Todos o Batallas */}
+            {(sosFilter === "all" || sosFilter === "batallas") && (
+              <div className="mb-4 rounded-2xl border border-[#E7E2DA] bg-white p-4 space-y-3">
+                <div className="flex items-start gap-2.5">
+                  <Scale className="w-5 h-5 text-[#3E6B5C] shrink-0 mt-0.5" />
+                  <div>
+                    <h3 className="text-sm font-bold text-[#1F2A24]">
+                      Matriz de Batallas: Necesarias vs. Innecesarias
+                    </h3>
+                    <p className="mt-1 rounded-xl bg-[#EAF2EF] px-3 py-2 text-xs font-semibold text-[#2F5347]">
+                      Regla de 3 segundos: {BATTLE_MATRIX.quickRule3Seconds}
                     </p>
                   </div>
-                </details>
-              ))}
-            </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  <div className="rounded-xl border border-[#F0C2B5] bg-[#FFF6F4] p-3.5 space-y-2">
+                    <p className="text-xs font-bold uppercase tracking-wide text-[#8E2A17]">
+                      NO negociables (límite firme sin ceder)
+                    </p>
+                    <ul className="space-y-1.5 text-xs text-[#36423B]">
+                      {BATTLE_MATRIX.nonNegotiables.map((item) => (
+                        <li key={item.id}>
+                          <strong>{item.title}:</strong> {item.detail}{" "}
+                          <span className="text-[10px] text-[#6D7871]">
+                            ({item.source})
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="rounded-xl border border-[#CBE0D8] bg-[#F6FAF8] p-3.5 space-y-2">
+                    <p className="text-xs font-bold uppercase tracking-wide text-[#2F5347]">
+                      INNECESARIAS (soltar o dar 2 opciones)
+                    </p>
+                    <ul className="space-y-1.5 text-xs text-[#36423B]">
+                      {BATTLE_MATRIX.unnecessaryBattles.map((item) => (
+                        <li key={item.id}>
+                          <strong>{item.title}:</strong> {item.detail}{" "}
+                          <span className="text-[10px] text-[#6D7871]">
+                            ({item.source})
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {sosFilter !== "batallas" && (
+              <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                {filteredSosProtocols.length === 0 ? (
+                  <p className="col-span-full rounded-2xl border border-[#E7E2DA] bg-white p-4 text-xs text-[#536058]">
+                    Sin protocolos que coincidan con “{sosQuery}”. Prueba con otra palabra o selecciona “Todos”.
+                  </p>
+                ) : (
+                  filteredSosProtocols.map((protocol) => (
+                    <details
+                      key={protocol.id}
+                      className="rounded-2xl border border-[#E7E2DA] bg-white p-4"
+                    >
+                      <summary className="min-h-11 cursor-pointer text-sm font-semibold">
+                        {protocol.title}
+                      </summary>
+                      <div className="mt-2 space-y-2 text-xs leading-relaxed text-[#36423B]">
+                        <p><strong>Disparador:</strong> {protocol.trigger}</p>
+                        <p>
+                          <strong>Acción inmediata:</strong>{" "}
+                          {protocol.immediatePhysicalAction}
+                        </p>
+                        <p className="rounded-xl bg-[#EAF2EF] p-2.5 text-[#1F2A24]">
+                          <strong>Guion exacto:</strong> {protocol.exactScript}
+                        </p>
+                        <p><strong>Plan B:</strong> {protocol.planB}</p>
+                        <p>
+                          <strong>Prevención:</strong>{" "}
+                          {protocol.preventionForTomorrow}
+                        </p>
+                        <p className="text-[10px] text-[#536058]">
+                          Fuente: {protocol.source}
+                        </p>
+                      </div>
+                    </details>
+                  ))
+                )}
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">

@@ -1035,4 +1035,33 @@ No buscamos hijos obedientes por miedo ni perfectos: buscamos personas con crite
   },
   libraryItems: INITIAL_FAMILY_LIBRARY,
   petTraining: INITIAL_PET_TRAINING,
+  emergencyContacts: [
+    {
+      id: "emg-pediatrician",
+      kind: "pediatrician",
+      label: "Pediatra de cabecera",
+      name: "Por configurar",
+      phone: "",
+      address: "",
+      notes: "Consultorio y horario habitual.",
+    },
+    {
+      id: "emg-eps-er",
+      kind: "eps_er",
+      label: "EPS / Urgencias pediátricas",
+      name: "Por configurar",
+      phone: "",
+      address: "",
+      notes: "Clínica de urgencias asignada + carné/documento.",
+    },
+    {
+      id: "emg-vet-24h",
+      kind: "vet_24h",
+      label: "Veterinaria 24 horas",
+      name: "Por configurar",
+      phone: "",
+      address: "",
+      notes: "Urgencias para Mara, Arya y Micaela.",
+    },
+  ],
 };
