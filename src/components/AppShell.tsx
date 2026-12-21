@@ -33,7 +33,9 @@ const PRIMARY_NAV = [
 
 const SECONDARY_NAV = [
   { href: "/rutinas?tab=protocolos", label: "Protocolos SOS", icon: ShieldCheck },
+  { href: "/plan?tab=ruta_hijos", label: "Ruta Hijos (0–24m)", icon: Sparkles },
   { href: "/plan?tab=habilidades", label: "Habilidades y Juegos", icon: ListChecks },
+  { href: "/hogar", label: "Hogar (Tareas/Compras)", icon: Home },
   { href: "/manual", label: "Manual y Cuidadores", icon: FileText },
   { href: "/salud", label: "Salud PAI", icon: Stethoscope },
   { href: "/revision", label: "Revisión Trimestral", icon: ClipboardCheck },

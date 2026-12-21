@@ -5,6 +5,7 @@ import {
   INITIAL_MARIANA_STIMULATION,
   INITIAL_PET_TRAINING,
 } from "./notionContent";
+import { INITIAL_HOME_OPS_STATE } from "./curatedResources";
 
 export const INITIAL_FAMILY_STATE: FamilyState = {
   familyName: "Núcleo Familiar",
@@ -1064,4 +1065,5 @@ No buscamos hijos obedientes por miedo ni perfectos: buscamos personas con crite
       notes: "Urgencias para Mara, Arya y Micaela.",
     },
   ],
+  homeOps: INITIAL_HOME_OPS_STATE,
 };

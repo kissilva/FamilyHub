@@ -18,6 +18,11 @@ import {
   PET_VISITOR_RULES_TEXT,
   PET_WEEKLY_ROUTINE_TABLE,
 } from "@/data/notionContent";
+import {
+  ARYA_LEASH_PULLING_PROTOCOL,
+  CANINE_CPR_PROTOCOL,
+  PET_TRAVEL_EMERGENCY_KIT,
+} from "@/data/curatedResources";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -32,6 +37,7 @@ export function PetsPage() {
     toggleSeniorPainItem,
     cyclePetGoalStatus,
     togglePetGroomingTask,
+    togglePetTravelKitItem,
   } = useFamily();
 
   const [selectedPetId, setSelectedPetId] = useState(
@@ -202,6 +208,83 @@ export function PetsPage() {
                   </CardContent>
                 </Card>
               )}
+
+              {pet.species === "dog" && (
+                <Card className="border-[#F0C2B5] bg-[#FFF6F4]">
+                  <CardContent className="space-y-2.5">
+                    <details>
+                      <summary className="min-h-11 cursor-pointer text-sm font-bold text-[#8E2A17]">
+                        Protocolo RCP Canino (7 pasos · Emergencia Offline)
+                      </summary>
+                      <ol className="mt-2 space-y-2 text-xs text-[#36423B]">
+                        {CANINE_CPR_PROTOCOL.map((s) => (
+                          <li key={s.step}>
+                            <strong className="text-[#8E2A17]">
+                              {s.step}. {s.title}:
+                            </strong>{" "}
+                            {s.detail}
+                          </li>
+                        ))}
+                      </ol>
+                    </details>
+                  </CardContent>
+                </Card>
+              )}
+
+              <Card>
+                <CardContent className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-xs font-bold uppercase text-[#3E6B5C]">
+                      Kit viajero de emergencia (10 ítems)
+                    </h3>
+                    <Badge>
+                      {
+                        PET_TRAVEL_EMERGENCY_KIT.filter(
+                          (it) => state.homeOps?.petTravelKitChecks[it.id]
+                        ).length
+                      }
+                      /10
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {PET_TRAVEL_EMERGENCY_KIT.map((item) => {
+                      const checked = Boolean(
+                        state.homeOps?.petTravelKitChecks[item.id]
+                      );
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => togglePetTravelKitItem(item.id)}
+                          className={`min-h-12 text-left p-2.5 rounded-xl border flex items-start gap-2 transition ${
+                            checked
+                              ? "bg-[#F6FAF8] border-[#CBE0D8]"
+                              : "bg-[#FAF8F5] border-[#EFECE6]"
+                          }`}
+                        >
+                          {checked ? (
+                            <CheckCircle2 className="w-4 h-4 text-[#3E6B5C] shrink-0 mt-0.5" />
+                          ) : (
+                            <Circle className="w-4 h-4 text-[#9AA69F] shrink-0 mt-0.5" />
+                          )}
+                          <div>
+                            <p
+                              className={`text-xs font-semibold ${
+                                checked ? "line-through text-[#536058]" : ""
+                              }`}
+                            >
+                              {item.label}
+                            </p>
+                            <p className="text-[11px] text-[#536058]">
+                              {item.purpose}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           )}
 
@@ -347,6 +430,28 @@ export function PetsPage() {
                     ))}
                 </CardContent>
               </Card>
+
+              {pet.id === "pet-arya" && (
+                <Card className="border-[#CBE0D8] bg-[#F6FAF8]">
+                  <CardContent className="space-y-2">
+                    <Badge>{ARYA_LEASH_PULLING_PROTOCOL.ageOrScope}</Badge>
+                    <h3 className="text-sm font-bold text-[#1F2A24]">
+                      {ARYA_LEASH_PULLING_PROTOCOL.title}
+                    </h3>
+                    <p className="text-xs text-[#536058]">
+                      {ARYA_LEASH_PULLING_PROTOCOL.summary}
+                    </p>
+                    <ul className="space-y-1.5 text-xs text-[#2F5347]">
+                      {ARYA_LEASH_PULLING_PROTOCOL.bullets.map((b, i) => (
+                        <li key={i}>• {b}</li>
+                      ))}
+                    </ul>
+                    <p className="text-[10px] text-[#536058]">
+                      Fuente: {ARYA_LEASH_PULLING_PROTOCOL.source}
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
 
               <Card>
                 <CardContent className="space-y-2">

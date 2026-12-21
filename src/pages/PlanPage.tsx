@@ -16,7 +16,9 @@ import {
   ShieldCheck,
   Database,
   ListChecks,
+  Baby,
 } from "lucide-react";
+import { RutaHijosSection } from "@/components/RutaHijosSection";
 import { useFamily } from "@/context/FamilyContext";
 import { calculateExactAge } from "@/lib/age";
 import {
@@ -45,6 +47,7 @@ import {
 type PlanTab =
   | "etapas"
   | "mariana"
+  | "ruta_hijos"
   | "actividades"
   | "guias"
   | "lecturas"
@@ -104,6 +107,7 @@ export function PlanPage() {
   const activeTab: PlanTab =
     rawTab === "etapas" ||
     rawTab === "mariana" ||
+    rawTab === "ruta_hijos" ||
     rawTab === "actividades" ||
     rawTab === "guias" ||
     rawTab === "lecturas" ||
@@ -172,12 +176,13 @@ export function PlanPage() {
         </div>
       </div>
 
-      {/* 6 Inner Tabs */}
-      <div className="grid grid-cols-3 gap-1 bg-[#EFECE6] p-1 rounded-2xl sm:grid-cols-6">
+      {/* Inner Tabs */}
+      <div className="flex gap-1.5 overflow-x-auto bg-[#EFECE6] p-1 rounded-2xl">
         {(
           [
             { id: "etapas", label: "Etapas", icon: Layers },
             { id: "mariana", label: "Mariana", icon: Music },
+            { id: "ruta_hijos", label: "Ruta Hijos", icon: Baby },
             { id: "actividades", label: "Activ.", icon: Sparkles },
             { id: "guias", label: "Guías", icon: BookMarked },
             { id: "lecturas", label: "Lecturas", icon: BookOpen },
@@ -188,7 +193,7 @@ export function PlanPage() {
             key={id}
             type="button"
             onClick={() => setActiveTab(id)}
-            className={`min-h-12 flex flex-col items-center justify-center gap-0.5 px-1 rounded-xl text-[10px] font-semibold transition ${
+            className={`min-h-12 min-w-[74px] flex-1 flex flex-col items-center justify-center gap-0.5 px-2 rounded-xl text-[10px] font-semibold transition shrink-0 ${
               activeTab === id
                 ? "bg-white text-[#1F2A24] shadow-2xs"
                 : "text-[#536058]"
@@ -199,6 +204,8 @@ export function PlanPage() {
           </button>
         ))}
       </div>
+
+      {activeTab === "ruta_hijos" && <RutaHijosSection />}
 
       {activeTab === "etapas" && (
         <div className="space-y-4">

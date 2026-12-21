@@ -12,6 +12,7 @@ import { useFamily } from "@/context/FamilyContext";
 import type { EmergencyContact } from "@/types/family";
 import { Drawer } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
+import { CANINE_CPR_PROTOCOL } from "@/data/curatedResources";
 
 const COLOMBIA_LINES = [
   { label: "Emergencias", number: "123" },
@@ -198,6 +199,22 @@ export function EmergencyDrawer({
             );
           })}
         </div>
+
+        <details className="rounded-2xl bg-[#FFF6F4] border border-[#F0C2B5] p-3.5">
+          <summary className="min-h-11 cursor-pointer text-xs font-bold text-[#8E2A17] flex items-center justify-between">
+            <span>Protocolo RCP Canino (7 pasos · Offline)</span>
+          </summary>
+          <ol className="mt-2.5 space-y-2 text-xs text-[#36423B]">
+            {CANINE_CPR_PROTOCOL.map((item) => (
+              <li key={item.step}>
+                <strong className="text-[#8E2A17]">
+                  {item.step}. {item.title}:
+                </strong>{" "}
+                {item.detail}
+              </li>
+            ))}
+          </ol>
+        </details>
 
         <Link
           to="/rutinas?tab=protocolos"

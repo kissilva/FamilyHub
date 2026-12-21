@@ -32,6 +32,7 @@ import {
   SOS_PROTOCOLS,
   type SosContextTag,
 } from "@/data/auditedFamilyProtocols";
+import { PHYSIOLOGICAL_TOILET_POSTURE } from "@/data/curatedResources";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -213,6 +214,17 @@ export function RoutinesPage() {
                   saltar pasos, cambiar el orden y volver a empezar mañana.
                 </p>
               </div>
+              <details className="rounded-xl border border-[#CBE0D8] bg-[#F6FAF8] p-3">
+                <summary className="min-h-10 cursor-pointer text-xs font-bold text-[#2F5347]">
+                  Tip de baño: {PHYSIOLOGICAL_TOILET_POSTURE.title}
+                </summary>
+                <ul className="mt-2 space-y-1 text-xs text-[#36423B]">
+                  {PHYSIOLOGICAL_TOILET_POSTURE.bullets.map((b, i) => (
+                    <li key={i}>• {b}</li>
+                  ))}
+                </ul>
+              </details>
+
               <p className="text-[11px] text-[#3E6B5C]">
                 {FAMILY_DAILY_ROUTINE.filter((anchor) =>
                   anchor.id === "routine-morning-play"

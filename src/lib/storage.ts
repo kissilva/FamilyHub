@@ -5,6 +5,7 @@ import type {
   EmergencyContact,
   FamilyState,
   FlexibleRoutinesState,
+  HomeOpsState,
   ManualSection,
   Pet,
   RoutineHabit,
@@ -91,6 +92,28 @@ function mergeEmergencyContacts(
       name: typeof existing.name === "string" ? existing.name : def.name,
     };
   });
+}
+
+function mergeHomeOps(saved?: Partial<HomeOpsState>): HomeOpsState {
+  const defaults = INITIAL_FAMILY_STATE.homeOps!;
+  if (!saved) return defaults;
+  const kitChecks: Record<string, boolean> = {};
+  for (const [key, val] of Object.entries(saved.petTravelKitChecks ?? {})) {
+    if (typeof val === "boolean") kitChecks[key] = val;
+  }
+  return {
+    chores:
+      Array.isArray(saved.chores) && saved.chores.length > 0
+        ? saved.chores
+        : defaults.chores,
+    sharedEvents: Array.isArray(saved.sharedEvents)
+      ? saved.sharedEvents
+      : defaults.sharedEvents,
+    shoppingList: Array.isArray(saved.shoppingList)
+      ? saved.shoppingList
+      : defaults.shoppingList,
+    petTravelKitChecks: kitChecks,
+  };
 }
 
 function mergeHabits(
@@ -217,6 +240,7 @@ export function normalizeFamilyState(parsed?: Partial<FamilyState> | null): Fami
       : INITIAL_FAMILY_STATE.libraryItems,
     petTraining: parsed.petTraining ?? INITIAL_FAMILY_STATE.petTraining,
     emergencyContacts: mergeEmergencyContacts(parsed.emergencyContacts),
+    homeOps: mergeHomeOps(parsed.homeOps),
   };
 }
 

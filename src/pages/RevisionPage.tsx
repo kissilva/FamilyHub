@@ -1,5 +1,10 @@
-import { ClipboardCheck, CheckCircle2, Circle } from "lucide-react";
+import { ClipboardCheck, CheckCircle2, Circle, HeartHandshake } from "lucide-react";
 import { useFamily } from "@/context/FamilyContext";
+import {
+  COUPLE_QUARTERLY_QUESTIONS,
+  GOTTMAN_CONNECTION_NOTE,
+  PARENTAL_CALM_MICRO_TOOLS,
+} from "@/data/curatedResources";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
@@ -64,6 +69,52 @@ export function RevisionPage() {
             }
             className="w-full rounded-2xl border border-[#DDD6CA] bg-[#FAF8F5] p-3.5"
           />
+        </CardContent>
+      </Card>
+
+      {/* 7 Preguntas de Pareja + Llamados de Unión (Gottman) */}
+      <Card className="border-[#CBE0D8] bg-[#F6FAF8]">
+        <CardContent className="space-y-3">
+          <div className="flex items-center gap-2">
+            <HeartHandshake className="w-5 h-5 text-[#3E6B5C]" />
+            <div>
+              <h2 className="text-sm font-bold text-[#1F2A24]">
+                7 preguntas clave de pareja (conversación trimestral)
+              </h2>
+              <p className="text-xs text-[#536058]">
+                Sin prisa ni pantallas, para cuidar el vínculo y prevenir burnout.
+              </p>
+            </div>
+          </div>
+
+          <p className="rounded-xl bg-white border border-[#CBE0D8] p-3 text-xs text-[#2F5347] leading-relaxed">
+            {GOTTMAN_CONNECTION_NOTE}
+          </p>
+
+          <ol className="space-y-2">
+            {COUPLE_QUARTERLY_QUESTIONS.map((item, idx) => (
+              <li
+                key={item.id}
+                className="rounded-xl bg-white border border-[#E7E2DA] p-3 text-xs space-y-0.5"
+              >
+                <p className="font-semibold text-[#1F2A24]">
+                  {idx + 1}. {item.question}
+                </p>
+                <p className="text-[11px] text-[#3E6B5C]">{item.focus}</p>
+              </li>
+            ))}
+          </ol>
+
+          <div className="rounded-xl bg-[#FAF8F5] border border-[#E7E2DA] p-3 space-y-1">
+            <p className="text-[11px] font-bold uppercase text-[#536058]">
+              Micro-herramientas de calma parental
+            </p>
+            <ul className="space-y-1 text-xs text-[#36423B]">
+              {PARENTAL_CALM_MICRO_TOOLS.map((tool, i) => (
+                <li key={i}>• {tool}</li>
+              ))}
+            </ul>
+          </div>
         </CardContent>
       </Card>
     </div>

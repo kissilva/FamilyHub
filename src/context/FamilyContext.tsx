@@ -33,6 +33,7 @@ import type {
   EmergencyContact,
   FamilyLibraryItem,
   FamilyState,
+  HomeChoreItem,
   JournalEntry,
   ManualSectionSlug,
   MarianaStimulationState,
@@ -40,6 +41,8 @@ import type {
   PetClinicalTimeline,
   PetHealthRecord,
   QuarterlyReview,
+  SharedFamilyEvent,
+  ShoppingCategory,
 } from "@/types/family";
 
 export type CloudSyncStatus =
@@ -130,6 +133,14 @@ interface FamilyContextValue {
     contactId: string,
     patch: Partial<Pick<EmergencyContact, "name" | "phone" | "address" | "notes">>
   ) => void;
+  completeHomeChore: (choreId: string) => void;
+  addHomeChore: (chore: Omit<HomeChoreItem, "id" | "lastDoneDate">) => void;
+  addSharedEvent: (event: Omit<SharedFamilyEvent, "id">) => void;
+  deleteSharedEvent: (eventId: string) => void;
+  addShoppingItem: (name: string, category: ShoppingCategory) => void;
+  toggleShoppingItem: (itemId: string) => void;
+  clearBoughtShoppingItems: () => void;
+  togglePetTravelKitItem: (itemId: string) => void;
   resetDemoData: () => Promise<void>;
 }
 
@@ -899,6 +910,139 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
+  const completeHomeChore = useCallback((choreId: string) => {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    setState((prev) => {
+      const ops = prev.homeOps ?? INITIAL_FAMILY_STATE.homeOps!;
+      return {
+        ...prev,
+        homeOps: {
+          ...ops,
+          chores: ops.chores.map((c) =>
+            c.id === choreId ? { ...c, lastDoneDate: todayIso } : c
+          ),
+        },
+      };
+    });
+  }, []);
+
+  const addHomeChore = useCallback(
+    (chore: Omit<HomeChoreItem, "id" | "lastDoneDate">) => {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      setState((prev) => {
+        const ops = prev.homeOps ?? INITIAL_FAMILY_STATE.homeOps!;
+        return {
+          ...prev,
+          homeOps: {
+            ...ops,
+            chores: [
+              ...ops.chores,
+              { ...chore, id: `chore-${Date.now()}`, lastDoneDate: todayIso },
+            ],
+          },
+        };
+      });
+    },
+    []
+  );
+
+  const addSharedEvent = useCallback((event: Omit<SharedFamilyEvent, "id">) => {
+    setState((prev) => {
+      const ops = prev.homeOps ?? INITIAL_FAMILY_STATE.homeOps!;
+      const next = [...ops.sharedEvents, { ...event, id: `ev-${Date.now()}` }].sort(
+        (a, b) => a.date.localeCompare(b.date)
+      );
+      return {
+        ...prev,
+        homeOps: { ...ops, sharedEvents: next },
+      };
+    });
+  }, []);
+
+  const deleteSharedEvent = useCallback((eventId: string) => {
+    setState((prev) => {
+      const ops = prev.homeOps ?? INITIAL_FAMILY_STATE.homeOps!;
+      return {
+        ...prev,
+        homeOps: {
+          ...ops,
+          sharedEvents: ops.sharedEvents.filter((e) => e.id !== eventId),
+        },
+      };
+    });
+  }, []);
+
+  const addShoppingItem = useCallback(
+    (name: string, category: ShoppingCategory) => {
+      const trimmed = name.trim();
+      if (!trimmed) return;
+      setState((prev) => {
+        const ops = prev.homeOps ?? INITIAL_FAMILY_STATE.homeOps!;
+        return {
+          ...prev,
+          homeOps: {
+            ...ops,
+            shoppingList: [
+              {
+                id: `shop-${Date.now()}`,
+                name: trimmed,
+                category,
+                bought: false,
+                addedBy: prev.activeParent,
+              },
+              ...ops.shoppingList,
+            ],
+          },
+        };
+      });
+    },
+    []
+  );
+
+  const toggleShoppingItem = useCallback((itemId: string) => {
+    setState((prev) => {
+      const ops = prev.homeOps ?? INITIAL_FAMILY_STATE.homeOps!;
+      return {
+        ...prev,
+        homeOps: {
+          ...ops,
+          shoppingList: ops.shoppingList.map((it) =>
+            it.id === itemId ? { ...it, bought: !it.bought } : it
+          ),
+        },
+      };
+    });
+  }, []);
+
+  const clearBoughtShoppingItems = useCallback(() => {
+    setState((prev) => {
+      const ops = prev.homeOps ?? INITIAL_FAMILY_STATE.homeOps!;
+      return {
+        ...prev,
+        homeOps: {
+          ...ops,
+          shoppingList: ops.shoppingList.filter((it) => !it.bought),
+        },
+      };
+    });
+  }, []);
+
+  const togglePetTravelKitItem = useCallback((itemId: string) => {
+    setState((prev) => {
+      const ops = prev.homeOps ?? INITIAL_FAMILY_STATE.homeOps!;
+      return {
+        ...prev,
+        homeOps: {
+          ...ops,
+          petTravelKitChecks: {
+            ...ops.petTravelKitChecks,
+            [itemId]: !ops.petTravelKitChecks[itemId],
+          },
+        },
+      };
+    });
+  }, []);
+
   const resetDemoData = useCallback(async () => {
     const fresh = await resetOfflineFamilyState();
     setState(fresh);
@@ -951,6 +1095,14 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
         cyclePetGoalStatus,
         togglePetGroomingTask,
         updateEmergencyContact,
+        completeHomeChore,
+        addHomeChore,
+        addSharedEvent,
+        deleteSharedEvent,
+        addShoppingItem,
+        toggleShoppingItem,
+        clearBoughtShoppingItems,
+        togglePetTravelKitItem,
         resetDemoData,
       }}
     >

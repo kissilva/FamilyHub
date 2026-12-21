@@ -407,19 +407,35 @@ export function DashboardPage() {
         </Link>
 
         <Link
-          to="/plan"
+          to="/plan?tab=ruta_hijos"
           className="bg-white rounded-2xl p-4 border border-[#E7E2DA] flex items-center justify-between gap-2"
         >
           <div className="flex items-center gap-3">
             <Compass className="w-5 h-5 text-[#3E6B5C]" />
             <div>
-              <p className="text-sm font-bold">Crianza, Mariana y Lecturas</p>
+              <p className="text-sm font-bold">Ruta Hijos (0–24m y Medios)</p>
               <p className="text-xs text-[#536058]">
-                Etapas, guías offline y Mastery Hub
+                Canciones, podcasts, libros y pantallas
               </p>
             </div>
           </div>
           <ChevronRight className="w-4 h-4 text-[#3E6B5C]" />
+        </Link>
+
+        <Link
+          to="/hogar"
+          className="bg-white rounded-2xl p-4 border border-[#E7E2DA] flex items-center justify-between gap-2"
+        >
+          <div className="flex items-center gap-3">
+            <Calendar className="w-5 h-5 text-[#3E6B5C]" />
+            <div>
+              <p className="text-sm font-bold">Hogar (Tareas, Agenda y Compras)</p>
+              <p className="text-xs text-[#536058]">
+                Estilo Tody, TimeTree, Bring! y limpieza natural
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-[#536058]" />
         </Link>
 
         <Link

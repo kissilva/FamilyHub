@@ -367,6 +367,53 @@ export interface EmergencyContact {
   notes?: string;
 }
 
+export interface HomeChoreItem {
+  id: string;
+  area: string;
+  title: string;
+  frequencyDays: number;
+  lastDoneDate: string; // YYYY-MM-DD
+  assignedTo: "Andrés" | "Viviana" | "Ambos";
+}
+
+export type SharedEventCategory =
+  | "Pediatra"
+  | "Veterinaria"
+  | "Pareja"
+  | "Hogar"
+  | "Trabajo";
+
+export interface SharedFamilyEvent {
+  id: string;
+  date: string; // YYYY-MM-DD
+  time?: string;
+  category: SharedEventCategory;
+  title: string;
+  owner: "Andrés" | "Viviana" | "Ambos";
+}
+
+export type ShoppingCategory =
+  | "Mercado"
+  | "Bebé"
+  | "Mascotas"
+  | "Aseo natural"
+  | "Otro";
+
+export interface ShoppingListItem {
+  id: string;
+  category: ShoppingCategory;
+  name: string;
+  bought: boolean;
+  addedBy: ParentAuthor;
+}
+
+export interface HomeOpsState {
+  chores: HomeChoreItem[];
+  sharedEvents: SharedFamilyEvent[];
+  shoppingList: ShoppingListItem[];
+  petTravelKitChecks: Record<string, boolean>;
+}
+
 export interface FamilyState {
   familyName: string;
   parents: ["Andrés", "Viviana"];
@@ -383,4 +430,5 @@ export interface FamilyState {
   libraryItems: FamilyLibraryItem[];
   petTraining: PetTrainingState;
   emergencyContacts?: EmergencyContact[];
+  homeOps?: HomeOpsState;
 }

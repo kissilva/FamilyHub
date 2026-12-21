@@ -12,6 +12,17 @@ import {
   PRACTICAL_SKILL_PLANS,
   PURPOSEFUL_PLAY_BANK,
 } from "../data/skillPlaybooks";
+import {
+  BABY_BOOKS_LIST,
+  CANINE_CPR_PROTOCOL,
+  COUPLE_QUARTERLY_QUESTIONS,
+  EMOTIONAL_REGULATION_CHANNELS,
+  KIDS_PODCASTS_BILINGUAL,
+  KIDS_SONGS_LIST,
+  PET_TRAVEL_EMERGENCY_KIT,
+  SCREEN_ALERT_LIST,
+  SCREEN_WHITELIST,
+} from "../data/curatedResources";
 import App from "../App";
 
 describe("Cálculos evolutivos y estado inicial", () => {
@@ -171,6 +182,17 @@ describe("Cálculos evolutivos y estado inicial", () => {
     expect(normalized.emergencyContacts?.length).toBe(3);
     expect(PRACTICAL_SKILL_PLANS.length).toBe(6);
     expect(PURPOSEFUL_PLAY_BANK.length).toBe(12);
+    expect(BABY_BOOKS_LIST.length).toBe(6);
+    expect(KIDS_SONGS_LIST.length).toBe(4);
+    expect(KIDS_PODCASTS_BILINGUAL.length).toBe(5);
+    expect(EMOTIONAL_REGULATION_CHANNELS.length).toBe(4);
+    expect(SCREEN_WHITELIST.length).toBe(5);
+    expect(SCREEN_ALERT_LIST.length).toBe(3);
+    expect(CANINE_CPR_PROTOCOL.length).toBe(7);
+    expect(PET_TRAVEL_EMERGENCY_KIT.length).toBe(10);
+    expect(COUPLE_QUARTERLY_QUESTIONS.length).toBe(7);
+    expect(normalized.homeOps?.chores.length).toBeGreaterThan(0);
+    expect(normalized.homeOps?.shoppingList.length).toBeGreaterThan(0);
   });
 });
 
