@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FileText, Pencil, Check, X, Share2 } from "lucide-react";
+import { FileText, Pencil, Check, X, Share2, MessageCircle } from "lucide-react";
 import { useFamily } from "@/context/FamilyContext";
 import type { ManualSectionSlug } from "@/types/family";
 import { SimpleMarkdown } from "@/components/SimpleMarkdown";
@@ -33,26 +33,38 @@ export function ManualPage() {
           </p>
         </div>
 
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          onClick={async () => {
-            await navigator.clipboard.writeText(CAREGIVER_GUIDE_SHARE_TEXT);
-            setCopiedGuide(true);
-            setTimeout(() => setCopiedGuide(false), 2000);
-          }}
-        >
-          {copiedGuide ? (
-            <>
-              <Check className="w-4 h-4" /> Copiada
-            </>
-          ) : (
-            <>
-              <Share2 className="w-4 h-4" /> Guía cuidadores
-            </>
-          )}
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => {
+              const url = `https://wa.me/?text=${encodeURIComponent(CAREGIVER_GUIDE_SHARE_TEXT)}`;
+              window.open(url, "_blank", "noopener,noreferrer");
+            }}
+          >
+            <MessageCircle className="w-4 h-4" /> WhatsApp Cuidadores
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={async () => {
+              await navigator.clipboard.writeText(CAREGIVER_GUIDE_SHARE_TEXT);
+              setCopiedGuide(true);
+              setTimeout(() => setCopiedGuide(false), 2000);
+            }}
+          >
+            {copiedGuide ? (
+              <>
+                <Check className="w-4 h-4" /> Copiada
+              </>
+            ) : (
+              <>
+                <Share2 className="w-4 h-4" /> Copiar
+              </>
+            )}
+          </Button>
+        </div>
       </div>
 
       <div className="flex gap-2 overflow-x-auto pb-1">

@@ -1,20 +1,21 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
-  Home,
   Sun,
-  Sparkles,
   Compass,
-  PawPrint,
-  BookOpen,
+  HeartPulse,
+  LayoutGrid,
+  Sparkles,
   FileText,
-  Cloud,
-  HardDrive,
-  WifiOff,
-  Stethoscope,
+  BookOpen,
   ClipboardCheck,
+  Cloud,
+  WifiOff,
+  CheckCircle2,
+  HardDrive,
   ShieldCheck,
   ListChecks,
+  Home,
   PhoneCall,
 } from "lucide-react";
 import { useFamily } from "@/context/FamilyContext";
@@ -22,22 +23,31 @@ import type { ParentAuthor } from "@/types/family";
 import { cn } from "@/lib/utils";
 import { EmergencyDrawer } from "./EmergencyDrawer";
 
-const PRIMARY_NAV = [
-  { href: "/", label: "Inicio", icon: Home },
-  { href: "/rutinas", label: "Rutinas", icon: Sun },
-  { href: "/asesor", label: "Asesor", icon: Sparkles },
-  { href: "/plan", label: "Plan", icon: Compass },
-  { href: "/mascotas", label: "Mascotas", icon: PawPrint },
-  { href: "/bitacora", label: "Bitácora", icon: BookOpen },
+const MOBILE_TABS = [
+  { href: "/", label: "Hoy", icon: Sun, match: ["/", "/rutinas"] },
+  { href: "/plan", label: "Crianza", icon: Compass, match: ["/plan", "/crianza"] },
+  {
+    href: "/cuidados",
+    label: "Cuidados",
+    icon: HeartPulse,
+    match: ["/cuidados", "/mascotas", "/salud"],
+  },
+  {
+    href: "/mas",
+    label: "Más",
+    icon: LayoutGrid,
+    match: ["/mas", "/hogar", "/asesor", "/manual", "/bitacora", "/revision", "/nube"],
+  },
 ];
 
-const SECONDARY_NAV = [
-  { href: "/rutinas?tab=protocolos", label: "Protocolos SOS", icon: ShieldCheck },
+const DESKTOP_SECONDARY = [
+  { href: "/rutinas?tab=protocolos", label: "Protocolos SOS (17)", icon: ShieldCheck },
   { href: "/plan?tab=ruta_hijos", label: "Ruta Hijos (0–24m)", icon: Sparkles },
   { href: "/plan?tab=habilidades", label: "Habilidades y Juegos", icon: ListChecks },
   { href: "/hogar", label: "Hogar (Tareas/Compras)", icon: Home },
-  { href: "/manual", label: "Manual y Cuidadores", icon: FileText },
-  { href: "/salud", label: "Salud PAI", icon: Stethoscope },
+  { href: "/asesor", label: "¿Qué hago ahora? (IA)", icon: Sparkles },
+  { href: "/manual", label: "Acuerdos y Cuidadores", icon: FileText },
+  { href: "/bitacora", label: "Bitácora Familiar", icon: BookOpen },
   { href: "/revision", label: "Revisión Trimestral", icon: ClipboardCheck },
   { href: "/nube", label: "Sincronización Nube", icon: Cloud },
 ];
@@ -68,34 +78,37 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-dvh flex bg-[#FAF8F5] text-[#1F2A24]">
+    <div className="min-h-dvh flex bg-[#FBF8F3] text-[#292524]">
       {/* Calm Desktop Sidebar (lg+) */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-[#E7E2DA] px-4 py-6 justify-between">
-        <div className="space-y-6">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-[#E6DFD3] px-4 py-5 justify-between overflow-y-auto">
+        <div className="space-y-5">
           <Link to="/" className="flex items-center gap-3 px-2">
-            <div className="w-10 h-10 rounded-2xl bg-[#3E6B5C] text-white flex items-center justify-center font-bold shadow-xs">
+            <div className="w-10 h-10 rounded-2xl bg-[#3F6258] text-white flex items-center justify-center font-display font-bold shadow-xs">
               NF
             </div>
             <div>
-              <p className="text-sm font-bold leading-tight">Núcleo Familiar</p>
-              <p className="text-[11px] text-[#536058]">
-                Andrés & Viviana · OS
+              <p className="font-display text-sm font-bold leading-tight text-[#292524]">
+                Núcleo Familiar
               </p>
+              <p className="text-xs text-[#57534E]">Andrés & Viviana</p>
             </div>
           </Link>
 
           <nav aria-label="Navegación escritorio" className="space-y-1">
-            {PRIMARY_NAV.map(({ href, label, icon: Icon }) => {
-              const active = pathname === href;
+            {MOBILE_TABS.map(({ href, label, icon: Icon, match }) => {
+              const active =
+                href === "/"
+                  ? pathname === "/" && !search
+                  : match.some((m) => pathname === m && !search);
               return (
                 <Link
                   key={href}
                   to={href}
                   className={cn(
-                    "flex items-center gap-3 px-3 min-h-11 rounded-2xl text-sm font-medium transition",
+                    "flex items-center gap-3 px-3.5 min-h-11 rounded-2xl text-sm font-semibold transition",
                     active
-                      ? "bg-[#EAF2EF] text-[#2F5347] font-semibold"
-                      : "text-[#536058] hover:bg-[#FAF8F5] hover:text-[#1F2A24]"
+                      ? "bg-[#EAF1EE] text-[#2F4B43]"
+                      : "text-[#57534E] hover:bg-[#F3EFE6] hover:text-[#292524]"
                   )}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -104,8 +117,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               );
             })}
 
-            <div className="pt-4 mt-4 border-t border-[#EFECE6] space-y-1">
-              {SECONDARY_NAV.map(({ href, label, icon: Icon }) => {
+            <div className="pt-3 mt-3 border-t border-[#E6DFD3] space-y-1">
+              {DESKTOP_SECONDARY.map(({ href, label, icon: Icon }) => {
                 const active = href.includes("?")
                   ? currentLocation === href
                   : pathname === href;
@@ -114,14 +127,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     key={href}
                     to={href}
                     className={cn(
-                      "flex items-center gap-3 px-3 min-h-11 rounded-2xl text-xs font-medium transition",
+                      "flex items-center gap-3 px-3.5 min-h-10 rounded-2xl text-xs font-medium transition",
                       active
-                        ? "bg-[#EAF2EF] text-[#2F5347] font-semibold"
-                        : "text-[#536058] hover:bg-[#FAF8F5] hover:text-[#1F2A24]"
+                        ? "bg-[#EAF1EE] text-[#2F4B43] font-semibold"
+                        : "text-[#57534E] hover:bg-[#F3EFE6] hover:text-[#292524]"
                     )}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
-                    <span>{label}</span>
+                    <span className="truncate">{label}</span>
                   </Link>
                 );
               })}
@@ -129,65 +142,82 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-2 pt-4">
           <button
             type="button"
             onClick={() => setEmergencyOpen(true)}
             className="w-full min-h-11 flex items-center justify-center gap-2 px-3.5 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-xs font-bold hover:bg-[#FEE2E2] transition"
           >
             <PhoneCall className="w-4 h-4 shrink-0" />
-            <span>Emergencias 1-Tap (Offline)</span>
+            <span>Emergencias 1-Tap</span>
           </button>
+
+          <Link
+            to="/nube"
+            className="min-h-10 flex items-center gap-2 px-3.5 rounded-2xl bg-[#F3EFE6] text-xs font-medium text-[#57534E] hover:text-[#292524] transition"
+          >
+            {isOffline ? (
+              <>
+                <WifiOff className="w-3.5 h-3.5 text-[#B45339] shrink-0" />
+                <span>Sin red · Local</span>
+              </>
+            ) : cloudSyncStatus === "synced" ? (
+              <>
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#3F6258] shrink-0" />
+                <span>Sincronizado · Offline</span>
+              </>
+            ) : (
+              <>
+                <HardDrive className="w-3.5 h-3.5 text-[#3F6258] shrink-0" />
+                <span>Offline listo · Nube</span>
+              </>
+            )}
+          </Link>
 
           <button
             type="button"
             onClick={toggleParent}
-            className="w-full min-h-11 flex items-center justify-between px-3.5 rounded-2xl bg-[#FAF8F5] border border-[#E7E2DA] text-xs font-semibold hover:bg-[#EFECE6] transition"
+            className="w-full min-h-11 flex items-center justify-between px-3.5 rounded-2xl bg-white border border-[#E6DFD3] text-xs font-semibold hover:bg-[#F3EFE6] transition"
           >
             <span className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#3E6B5C]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#3F6258]" />
               Perfil: {state.activeParent}
             </span>
-            <span className="text-[11px] text-[#536058]">Cambiar</span>
+            <span className="text-[11px] text-[#57534E]">Cambiar</span>
           </button>
         </div>
       </aside>
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col lg:pl-64 min-w-0">
-        {/* Sticky Mobile/Tablet Header with safe-area-inset-top */}
-        <header className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E7E2DA] px-4 pb-3 safe-top lg:hidden">
+        {/* Sticky Mobile Header */}
+        <header className="sticky top-0 z-30 bg-[#FBF8F3]/95 backdrop-blur-md border-b border-[#E6DFD3] px-4 pb-3 safe-top lg:hidden">
           <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <Link
-                to="/"
-                className="w-10 h-10 rounded-xl bg-[#3E6B5C] text-white flex items-center justify-center font-bold shrink-0"
-              >
+            <Link to="/" className="flex items-center gap-2.5 min-w-0">
+              <div className="w-10 h-10 rounded-2xl bg-[#3F6258] text-white flex items-center justify-center font-display font-bold shrink-0">
                 NF
-              </Link>
+              </div>
               <div className="min-w-0">
-                <Link
-                  to="/"
-                  className="text-sm font-bold text-[#1F2A24] leading-tight truncate block"
-                >
+                <p className="font-display text-sm font-bold text-[#292524] leading-tight truncate">
                   Núcleo Familiar
-                </Link>
-                <Link
-                  to="/nube"
-                  className="text-[11px] text-[#536058] flex items-center gap-1 min-h-6"
-                >
-                  {cloudSyncStatus === "synced" ? (
+                </p>
+                <span className="inline-flex items-center gap-1 text-xs text-[#57534E]">
+                  {isOffline ? (
                     <>
-                      <Cloud className="w-3 h-3 text-[#3E6B5C]" /> Supabase en vivo
+                      <WifiOff className="w-3 h-3 text-[#B45339]" /> Sin red
+                    </>
+                  ) : cloudSyncStatus === "synced" ? (
+                    <>
+                      <CheckCircle2 className="w-3 h-3 text-[#3F6258]" /> Nube + Offline
                     </>
                   ) : (
                     <>
-                      <HardDrive className="w-3 h-3 text-[#8C7A6B]" /> Offline · Nube
+                      <HardDrive className="w-3 h-3 text-[#3F6258]" /> Offline listo
                     </>
                   )}
-                </Link>
+                </span>
               </div>
-            </div>
+            </Link>
 
             <div className="flex items-center gap-1.5 shrink-0">
               <button
@@ -200,71 +230,46 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span>SOS</span>
               </button>
 
-              <Link
-                to="/manual"
-                aria-label="Manual y Guía para Cuidadores"
-                className={cn(
-                  "min-h-11 px-3 rounded-2xl text-xs font-semibold border flex items-center gap-1.5 transition",
-                  pathname === "/manual"
-                    ? "bg-[#3E6B5C] text-white border-[#3E6B5C]"
-                    : "bg-[#EAF2EF] text-[#2F5347] border-[#CBE0D8]"
-                )}
-              >
-                <FileText className="w-4 h-4" />
-                <span>Manual</span>
-              </Link>
-
               <button
                 type="button"
                 onClick={toggleParent}
-                className="min-h-11 px-3 rounded-2xl bg-white border border-[#E7E2DA] text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
+                aria-label="Cambiar perfil activo"
+                className="min-h-11 px-3 rounded-2xl bg-white border border-[#E6DFD3] text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
               >
-                <span className="w-2 h-2 rounded-full bg-[#3E6B5C]" />
+                <span className="w-2 h-2 rounded-full bg-[#3F6258]" />
                 <span>{state.activeParent}</span>
               </button>
             </div>
           </div>
-
-          {isOffline && (
-            <div className="max-w-2xl mx-auto mt-2 rounded-xl bg-[#FDF3E7] border border-[#F0D4B2] px-3 py-2 text-xs font-medium text-[#8A4B16] flex items-center gap-2">
-              <WifiOff className="w-4 h-4 shrink-0" />
-              Modo sin conexión: tus guías y checklists funcionan 100% offline.
-            </div>
-          )}
         </header>
 
-        <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-4 lg:pt-8 safe-main-pb lg:pb-10">
-          {isOffline && (
-            <div className="hidden lg:flex mb-4 rounded-2xl bg-[#FDF3E7] border border-[#F0D4B2] px-4 py-2.5 text-xs font-medium text-[#8A4B16] items-center gap-2">
-              <WifiOff className="w-4 h-4 shrink-0" />
-              Modo sin conexión activo: los cambios se guardan en IndexedDB y se sincronizarán al reconectar.
-            </div>
-          )}
+        <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-5 lg:pt-8 safe-main-pb lg:pb-12">
           {children}
         </main>
       </div>
 
-      {/* Bottom Tab Bar for iPhone / Mobile (< lg) */}
+      {/* Bottom Tab Bar — 4 Clean Tabs (Hoy | Crianza | Cuidados | Más) */}
       <nav
         aria-label="Navegación principal móvil"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E7E2DA] shadow-[0_-4px_20px_rgba(31,42,36,0.06)]"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E6DFD3] shadow-[0_-4px_20px_rgba(41,37,36,0.06)]"
       >
-        <div className="max-w-2xl mx-auto grid grid-cols-6 px-1 pt-1 safe-bottom-nav">
-          {PRIMARY_NAV.map(({ href, label, icon: Icon }) => {
-            const active = pathname === href;
+        <div className="max-w-2xl mx-auto grid grid-cols-4 gap-1 px-2 pt-1.5 safe-bottom-nav">
+          {MOBILE_TABS.map(({ href, label, icon: Icon, match }) => {
+            const active = match.includes(pathname);
             return (
               <Link
                 key={href}
                 to={href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex flex-col items-center justify-center min-h-12 py-1 rounded-xl transition",
+                  "flex flex-col items-center justify-center min-h-12 py-1.5 rounded-2xl transition",
                   active
-                    ? "text-[#2F5347] bg-[#EAF2EF]/80 font-semibold"
-                    : "text-[#5E6A63]"
+                    ? "text-[#3F6258] bg-[#EAF1EE] font-semibold"
+                    : "text-[#57534E] hover:bg-[#F3EFE6]"
                 )}
               >
-                <Icon className="w-5 h-5 mb-0.5" strokeWidth={active ? 2.3 : 1.8} />
-                <span className="text-[10px] leading-none">{label}</span>
+                <Icon className="w-5 h-5 mb-0.5" strokeWidth={active ? 2.2 : 1.8} />
+                <span className="text-xs leading-none">{label}</span>
               </Link>
             );
           })}

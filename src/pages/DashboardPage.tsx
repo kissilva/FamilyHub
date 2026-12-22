@@ -2,35 +2,51 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Sparkles,
-  Sun,
-  PawPrint,
-  Settings2,
-  Check,
+  CheckCircle2,
+  Circle,
   AlertTriangle,
   ChevronRight,
-  Stethoscope,
-  Compass,
-  BellRing,
-  Heart,
-  Calendar,
+  Settings2,
+  Check,
   ShieldCheck,
+  RefreshCw,
+  PawPrint,
+  Home,
   ListChecks,
+  Compass,
 } from "lucide-react";
 import { useFamily } from "@/context/FamilyContext";
 import {
   calculateExactAge,
   calculatePetExactAge,
   calculateSecondBabyStatus,
-  getPetMonthlyFocus,
 } from "@/lib/age";
+import { DAILY_AFFIRMATIONS } from "@/data/notionContent";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Drawer } from "@/components/ui/drawer";
 
+type RoutineBlock = "Mañana" | "Día" | "Cierre";
+
+function getDefaultBlock(): RoutineBlock {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Mañana";
+  if (hour < 18) return "Día";
+  return "Cierre";
+}
+
 export function DashboardPage() {
-  const { state, updateChild } = useFamily();
+  const { state, updateChild, toggleRoutineHabit } = useFamily();
   const [editingBaby, setEditingBaby] = useState(false);
+  const [activeBlock, setActiveBlock] = useState<RoutineBlock>(getDefaultBlock);
+  const [affirmationIdx, setAffirmationIdx] = useState(() => {
+    const day = Math.floor(
+      (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) /
+        (1000 * 60 * 60 * 24)
+    );
+    return day % DAILY_AFFIRMATIONS.length;
+  });
 
   const mariana =
     state.children.find((c) => c.id === "child-mariana") ?? state.children[0];
@@ -59,52 +75,22 @@ export function DashboardPage() {
     [secondBaby]
   );
 
-  const preventiveAlerts = useMemo(() => {
-    const items: {
-      id: string;
-      tone: "urgent" | "info";
-      text: string;
-      href: string;
-    }[] = [];
+  const maraUrgent = useMemo(
+    () =>
+      state.pets
+        .find((p) => p.id === "pet-mara")
+        ?.activeAlerts.find((a) => a.urgentBanner),
+    [state.pets]
+  );
 
-    const maraUrgent = state.pets
-      .find((p) => p.id === "pet-mara")
-      ?.activeAlerts.find((a) => a.urgentBanner);
-    if (maraUrgent) {
-      items.push({
-        id: "alert-mara",
-        tone: "urgent",
-        text: `Mara: ${maraUrgent.title} — vigilar patas traseras, cola y tapetes antideslizantes.`,
-        href: "/mascotas",
-      });
-    }
+  const blockHabits = useMemo(() => {
+    const all = state.routines.dailyHabits;
+    if (activeBlock === "Mañana") return all.slice(0, 4);
+    if (activeBlock === "Día") return all.slice(4, 9);
+    return all.slice(9, 13);
+  }, [state.routines.dailyHabits, activeBlock]);
 
-    const pendingPai18m = mariana?.healthProfile?.vaccines.filter(
-      (v) => !v.applied && v.ageStage.includes("18 meses")
-    );
-    if (pendingPai18m && pendingPai18m.length > 0) {
-      items.push({
-        id: "alert-pai",
-        tone: "info",
-        text: `Mariana (${marianaAge.formattedShort}): ${pendingPai18m.length} vacuna(s) PAI de 18 meses por confirmar.`,
-        href: "/salud",
-      });
-    }
-
-    const totalPetPending = state.pets.reduce(
-      (sum, p) => sum + p.pendingChecks.filter((c) => !c.completed).length,
-      0
-    );
-    if (totalPetPending > 0) {
-      items.push({
-        id: "alert-pets",
-        tone: "info",
-        text: `Bienestar animal: ${totalPetPending} pendiente(s) clínicos por documentar.`,
-        href: "/mascotas",
-      });
-    }
-    return items;
-  }, [state.pets, mariana?.healthProfile?.vaccines, marianaAge.formattedShort]);
+  const dailyDone = state.routines.dailyHabits.filter((h) => h.completed).length;
 
   const saveSecondBaby = () => {
     if (!secondBaby) return;
@@ -119,140 +105,204 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Hero Banner */}
-      <section className="rounded-3xl bg-gradient-to-br from-[#3E6B5C] to-[#2F5347] text-white p-5 sm:p-6 shadow-sm">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-xs uppercase tracking-wider text-[#EAF2EF] font-semibold">
-              Hola, {state.activeParent}
-            </p>
-            <h1 className="text-xl sm:text-2xl font-bold mt-1 leading-snug">
-              Calma, evidencia y presencia hoy.
-            </h1>
-          </div>
-          <span className="text-xs bg-white/15 px-3 py-1.5 rounded-full shrink-0 font-medium">
-            {new Date().toLocaleDateString("es-CO", {
-              day: "numeric",
-              month: "short",
-            })}
+      {/* 1. Afirmación diaria + Accesos 1-Tap */}
+      <section className="rounded-2xl bg-[#3F6258] text-white p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#DCEAE4]">
+            Hola, {state.activeParent} ·{" "}
+            <span className="font-clinical">
+              {new Date().toLocaleDateString("es-CO", {
+                day: "numeric",
+                month: "short",
+              })}
+            </span>
           </span>
+          <button
+            type="button"
+            onClick={() =>
+              setAffirmationIdx((i) => (i + 1) % DAILY_AFFIRMATIONS.length)
+            }
+            aria-label="Cambiar afirmación diaria"
+            className="min-h-11 px-3 rounded-2xl bg-white/15 hover:bg-white/25 text-xs font-semibold flex items-center gap-1.5 transition"
+          >
+            <RefreshCw className="w-3.5 h-3.5" /> Otra
+          </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-5">
+        <h1 className="font-display text-xl sm:text-2xl font-bold leading-snug">
+          “{DAILY_AFFIRMATIONS[affirmationIdx]}”
+        </h1>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
           <Link
-            to="/asesor"
-            className="min-h-11 flex items-center justify-center gap-2 bg-white text-[#2F5347] font-semibold text-sm py-3 px-4 rounded-2xl shadow-xs active:scale-[0.98] transition"
+            to="/rutinas?tab=protocolos"
+            className="min-h-11 flex items-center justify-center gap-2 bg-white text-[#2F4B43] font-semibold text-sm px-4 rounded-2xl shadow-xs active:scale-[0.98] transition"
           >
-            <Sparkles className="w-4 h-4 text-[#C0503A]" />
-            ¿Qué hago ahora?
+            <ShieldCheck className="w-4 h-4 text-[#B91C1C]" />
+            SOS 15s y Batallas
           </Link>
           <Link
-            to="/rutinas"
-            className="min-h-11 flex items-center justify-center gap-2 bg-white/15 text-white border border-white/25 font-semibold text-sm py-3 px-4 rounded-2xl active:scale-[0.98] transition"
+            to="/asesor"
+            className="min-h-11 flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 text-white border border-white/20 font-semibold text-sm px-4 rounded-2xl active:scale-[0.98] transition"
           >
-            <Sun className="w-4 h-4 text-[#F2CC8F]" />
-            Rutina flexible de hoy
+            <Sparkles className="w-4 h-4" />
+            ¿Qué hago ahora? (IA)
+          </Link>
+          <Link
+            to="/hogar"
+            className="min-h-11 flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 text-white border border-white/20 font-semibold text-sm px-4 rounded-2xl active:scale-[0.98] transition"
+          >
+            <Home className="w-4 h-4" />
+            Hogar y Compras
           </Link>
         </div>
       </section>
 
-      {/* Preventive Alerts */}
-      {preventiveAlerts.length > 0 && (
-        <section className="space-y-2">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-[#536058] flex items-center gap-1.5">
-            <BellRing className="w-3.5 h-3.5 text-[#C0503A]" />
-            Alertas Preventivas Activas
-          </h2>
-          <div className="space-y-2">
-            {preventiveAlerts.map((al) => (
-              <Link
-                key={al.id}
-                to={al.href}
-                className={`min-h-11 flex items-center justify-between gap-2 rounded-2xl px-4 py-3 text-xs border transition ${
-                  al.tone === "urgent"
-                    ? "bg-[#FFF3EF] border-[#F0C2B5] text-[#7D2414] font-semibold"
-                    : "bg-white border-[#E7E2DA] text-[#36423B]"
-                }`}
-              >
-                <span className="flex-1 leading-snug">{al.text}</span>
-                <ChevronRight className="w-4 h-4 shrink-0 opacity-70" />
-              </Link>
-            ))}
+      {/* 2. Alerta clínica real */}
+      {maraUrgent && (
+        <Link
+          to="/cuidados?view=mascotas"
+          className="min-h-12 flex items-center justify-between gap-3 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] px-4 py-3.5 transition hover:bg-[#FEE2E2]"
+        >
+          <div className="flex items-start gap-2.5 min-w-0">
+            <AlertTriangle className="w-5 h-5 text-[#B91C1C] shrink-0 mt-0.5" />
+            <div className="min-w-0">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#B91C1C]">
+                Alerta clínica · Mara
+              </p>
+              <p className="text-sm font-medium text-[#7F1D1D] leading-snug">
+                {maraUrgent.title} — tapetes antideslizantes y valoración pronta.
+              </p>
+            </div>
           </div>
-        </section>
+          <ChevronRight className="w-5 h-5 text-[#B91C1C] shrink-0" />
+        </Link>
       )}
 
-      {/* Children Cards (2 columns on desktop) */}
+      {/* 3. Rutina flexible de hoy (1 tap desde Hoy) */}
+      <Card>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 className="font-display text-base font-bold text-[#292524]">
+                Ritmo de hoy (sin culpa)
+              </h2>
+              <p className="text-xs text-[#57534E]">
+                Lo que alcances hoy suma ·{" "}
+                <span className="font-clinical font-semibold text-[#3F6258]">
+                  {dailyDone}/{state.routines.dailyHabits.length}
+                </span>
+              </p>
+            </div>
+            <Link
+              to="/rutinas"
+              className="min-h-11 px-3 rounded-2xl text-xs font-semibold text-[#3F6258] hover:bg-[#EAF1EE] flex items-center gap-1 transition"
+            >
+              Anclas y Semana <ChevronRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-3 gap-1.5 bg-[#F3EFE6] p-1 rounded-2xl">
+            {(["Mañana", "Día", "Cierre"] as const).map((blk) => (
+              <button
+                key={blk}
+                type="button"
+                onClick={() => setActiveBlock(blk)}
+                className={`min-h-11 rounded-xl text-sm font-semibold transition ${
+                  activeBlock === blk
+                    ? "bg-white text-[#292524] shadow-2xs"
+                    : "text-[#57534E]"
+                }`}
+              >
+                {blk}
+              </button>
+            ))}
+          </div>
+
+          <div className="space-y-2">
+            {blockHabits.map((h) => (
+              <button
+                key={h.id}
+                type="button"
+                onClick={() => toggleRoutineHabit("daily", h.id)}
+                className={`w-full min-h-12 text-left rounded-2xl px-3.5 py-2.5 border flex items-center gap-3 transition ${
+                  h.completed
+                    ? "bg-[#EAF1EE]/70 border-[#C7DBD3]"
+                    : "bg-[#FBF8F3] border-[#E6DFD3] hover:bg-[#F3EFE6]"
+                }`}
+              >
+                {h.completed ? (
+                  <CheckCircle2 className="w-5 h-5 text-[#3F6258] shrink-0" />
+                ) : (
+                  <Circle className="w-5 h-5 text-[#A8A29E] shrink-0" />
+                )}
+                <span
+                  className={`text-sm font-medium truncate ${
+                    h.completed
+                      ? "text-[#2F4B43] line-through decoration-[#3F6258]/40"
+                      : "text-[#292524]"
+                  }`}
+                >
+                  {h.title}
+                </span>
+              </button>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* 4. Pulso familiar: Mariana + Segundo Bebé */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Mariana */}
         <Card>
           <CardContent className="space-y-3">
-            <div className="flex items-start gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#FDF3E7] flex items-center justify-center text-2xl shrink-0">
-                {mariana?.avatarEmoji || "🌻"}
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-base font-bold">{mariana?.name}</h3>
-                  <Badge>{marianaAge.formattedShort}</Badge>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-12 h-12 rounded-2xl bg-[#FDF1ED] flex items-center justify-center text-2xl shrink-0">
+                  {mariana?.avatarEmoji || "🌻"}
                 </div>
-                <p className="text-xs text-[#536058] mt-0.5">
-                  Edad exacta:{" "}
-                  <strong className="text-[#1F2A24]">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="font-display text-base font-bold text-[#292524]">
+                      {mariana?.name}
+                    </h3>
+                    <Badge variant="amber" className="font-clinical">
+                      {marianaAge.formattedShort}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-[#57534E] font-clinical mt-0.5">
                     {marianaAge.formattedFull}
-                  </strong>
-                </p>
-                <p className="text-[11px] text-[#6D7871]">
-                  29 ene 2025 · {marianaAge.stageLabel}
-                </p>
+                  </p>
+                </div>
               </div>
+              <Link
+                to="/cuidados?view=salud"
+                className="min-h-11 px-3 rounded-2xl bg-[#EAF1EE] text-[#2F4B43] text-xs font-semibold flex items-center gap-1 shrink-0"
+              >
+                Salud PAI <ChevronRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
-
-            <div className="pt-3 border-t border-[#F1EDE6] space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-[#3E6B5C]">
-                  Foco del mes
-                </p>
-                <Link
-                  to="/salud"
-                  className="min-h-9 px-3 rounded-full bg-[#EAF2EF] text-[#2F5347] text-xs font-semibold flex items-center gap-1"
-                >
-                  <Stethoscope className="w-3.5 h-3.5" /> Salud & PAI
-                </Link>
-              </div>
-              <ul className="space-y-1.5">
-                {marianaAge.monthlyFocus.map((item, idx) => (
-                  <li
-                    key={idx}
-                    className="text-xs text-[#36423B] flex items-start gap-2"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#C0503A] mt-1.5 shrink-0" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <p className="text-sm text-[#57534E] leading-relaxed">
+              {marianaAge.monthlyFocus[0]}
+            </p>
           </CardContent>
         </Card>
 
-        {/* Segundo Bebé */}
         {secondBaby && secondBabyStatus && (
           <Card>
             <CardContent className="space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-12 h-12 rounded-2xl bg-[#EEF2F7] flex items-center justify-center text-2xl shrink-0">
-                    {secondBaby.avatarEmoji || "🌙"}
+                  <div className="w-12 h-12 rounded-2xl bg-[#EBF5FB] flex items-center justify-center text-2xl shrink-0">
+                    {secondBabyStatus.weekInfo?.emoji ||
+                      secondBaby.avatarEmoji ||
+                      "🌙"}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-base font-bold truncate">
+                    <h3 className="font-display text-base font-bold text-[#292524] truncate">
                       {secondBaby.name}
                     </h3>
-                    <p className="text-xs text-[#536058]">
+                    <p className="text-xs text-[#0369A1] font-clinical font-medium">
                       {secondBabyStatus.formattedStatus}
-                    </p>
-                    <p className="text-[11px] text-[#6D7871]">
-                      {secondBabyStatus.stageLabel}
                     </p>
                   </div>
                 </div>
@@ -269,63 +319,33 @@ export function DashboardPage() {
 
               {secondBabyStatus.mode === "countdown" &&
                 secondBabyStatus.weekInfo && (
-                  <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE5F0] p-3.5 space-y-2">
-                    <div className="flex items-center gap-3">
-                      <span className="text-2xl">
-                        {secondBabyStatus.weekInfo.emoji}
-                      </span>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-bold text-[#1F2A24] truncate">
-                          Tamaño aprox.:{" "}
-                          {secondBabyStatus.weekInfo.sizeComparison}
-                        </p>
-                        <p className="text-[11px] font-semibold text-[#3C5A78]">
-                          ~{secondBabyStatus.weekInfo.lengthCm} · ~
-                          {secondBabyStatus.weekInfo.weightGrams} · Sem{" "}
-                          {secondBabyStatus.gestationalWeeks}/40
-                        </p>
-                      </div>
-                    </div>
-                    <div className="w-full h-1.5 bg-[#DCE5F0] rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-[#3C5A78] rounded-full"
-                        style={{ width: `${secondBabyStatus.progressPercent}%` }}
-                      />
-                    </div>
-                    <p className="text-[11px] text-[#36423B]">
-                      <strong>Esta semana:</strong>{" "}
-                      {secondBabyStatus.weekInfo.milestone}
-                    </p>
+                  <div className="rounded-2xl bg-[#F3EFE6] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-[#292524] truncate">
+                      Tamaño: {secondBabyStatus.weekInfo.sizeComparison}
+                    </span>
+                    <span className="font-clinical text-[#57534E] shrink-0">
+                      {secondBabyStatus.weekInfo.lengthCm} ·{" "}
+                      {secondBabyStatus.weekInfo.weightGrams}
+                    </span>
                   </div>
                 )}
-
-              <ul className="space-y-1.5 pt-1">
-                {secondBabyStatus.monthlyFocus.map((item, idx) => (
-                  <li
-                    key={idx}
-                    className="text-xs text-[#36423B] flex items-start gap-2"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#3C5A78] mt-1.5 shrink-0" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
             </CardContent>
           </Card>
         )}
       </section>
 
-      {/* Pets Summary */}
+      {/* 5. Mascotas */}
       <section className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-[#536058]">
-            Bienestar Animal (Mara, Arya y Micaela)
+          <h2 className="font-display text-sm font-bold text-[#292524] flex items-center gap-2">
+            <PawPrint className="w-4 h-4 text-[#0369A1]" />
+            Mara, Arya y Micaela
           </h2>
           <Link
-            to="/mascotas"
-            className="min-h-11 px-2 text-xs font-semibold text-[#3E6B5C] flex items-center gap-0.5"
+            to="/cuidados?view=mascotas"
+            className="min-h-11 px-2 text-xs font-semibold text-[#0369A1] flex items-center gap-0.5"
           >
-            Ver fichas <ChevronRight className="w-4 h-4" />
+            Abrir fichas <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
 
@@ -339,139 +359,73 @@ export function DashboardPage() {
             return (
               <Link
                 key={pet.id}
-                to="/mascotas"
-                className={`bg-white rounded-2xl p-4 border shadow-xs hover:border-[#3E6B5C]/40 transition block ${
-                  hasUrgent ? "border-[#E08A74]" : "border-[#E7E2DA]"
+                to="/cuidados?view=mascotas"
+                className={`bg-white rounded-2xl p-4 border transition hover:border-[#0369A1]/50 block ${
+                  hasUrgent ? "border-[#FECACA]" : "border-[#E6DFD3]"
                 }`}
               >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-sm font-bold flex items-center gap-1.5">
-                    <PawPrint className="w-3.5 h-3.5 text-[#3E6B5C]" />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-display text-sm font-bold text-[#292524]">
                     {pet.name}
                   </span>
-                  <Badge variant={pet.isSenior ? "amber" : "default"}>
+                  <Badge variant="neutral" className="font-clinical">
                     {petAge.formatted}
                   </Badge>
                 </div>
-                <p className="text-xs text-[#536058] mt-2 line-clamp-2">
-                  {getPetMonthlyFocus(pet)}
+                <p
+                  className={`mt-2 text-xs font-medium ${
+                    hasUrgent ? "text-[#B91C1C]" : "text-[#57534E]"
+                  }`}
+                >
+                  {hasUrgent
+                    ? `Alerta neurológica · ${openPending} pend.`
+                    : `${pet.weightDisplay} · ${openPending} pendientes`}
                 </p>
-                {hasUrgent ? (
-                  <p className="mt-2 text-[11px] font-semibold text-[#C0503A] flex items-center gap-1">
-                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                    Alerta neurológica · {openPending} pend.
-                  </p>
-                ) : (
-                  <p className="mt-2 text-[11px] text-[#6D7871]">
-                    {openPending} pendiente(s) clínicos
-                  </p>
-                )}
               </Link>
             );
           })}
         </div>
       </section>
 
-      {/* Shortcuts */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      {/* 6. Accesos rápidos a Ruta Hijos y Habilidades */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Link
-          to="/rutinas?tab=protocolos"
-          className="bg-[#FFF6F4] rounded-2xl p-4 border border-[#F0C2B5] flex items-center justify-between gap-2"
+          to="/plan?tab=ruta_hijos"
+          className="bg-white rounded-2xl p-4 border border-[#E6DFD3] flex items-center justify-between gap-2 hover:border-[#B45339]/40 transition"
         >
           <div className="flex items-center gap-3">
-            <ShieldCheck className="w-5 h-5 text-[#C0503A]" />
+            <Compass className="w-5 h-5 text-[#B45339]" />
             <div>
-              <p className="text-sm font-bold">Protocolos SOS y Rutinas</p>
-              <p className="text-xs text-[#536058]">
-                10 protocolos rápidos y rutinas maestras
+              <p className="font-display text-sm font-bold text-[#292524]">
+                Ruta Hijos (0–24m y Medios)
+              </p>
+              <p className="text-xs text-[#57534E]">
+                6 libros, 4 canciones, 5 podcasts y lista blanca
               </p>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-[#C0503A]" />
+          <ChevronRight className="w-4 h-4 text-[#57534E]" />
         </Link>
 
         <Link
           to="/plan?tab=habilidades"
-          className="bg-gradient-to-r from-[#EAF2EF] to-[#FDF3E7] rounded-2xl p-4 border border-[#DCD6CB] flex items-center justify-between gap-2"
+          className="bg-white rounded-2xl p-4 border border-[#E6DFD3] flex items-center justify-between gap-2 hover:border-[#3F6258]/40 transition"
         >
           <div className="flex items-center gap-3">
-            <ListChecks className="w-5 h-5 text-[#3E6B5C]" />
+            <ListChecks className="w-5 h-5 text-[#3F6258]" />
             <div>
-              <p className="text-sm font-bold">Habilidades y Juegos</p>
-              <p className="text-xs text-[#536058]">
-                6 planes prácticos y 12 juegos con propósito
+              <p className="font-display text-sm font-bold text-[#292524]">
+                Habilidades y Juegos
+              </p>
+              <p className="text-xs text-[#57534E]">
+                6 planes prácticos y 12 juegos sin pantallas
               </p>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-[#3E6B5C]" />
-        </Link>
-
-        <Link
-          to="/plan?tab=ruta_hijos"
-          className="bg-white rounded-2xl p-4 border border-[#E7E2DA] flex items-center justify-between gap-2"
-        >
-          <div className="flex items-center gap-3">
-            <Compass className="w-5 h-5 text-[#3E6B5C]" />
-            <div>
-              <p className="text-sm font-bold">Ruta Hijos (0–24m y Medios)</p>
-              <p className="text-xs text-[#536058]">
-                Canciones, podcasts, libros y pantallas
-              </p>
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 text-[#3E6B5C]" />
-        </Link>
-
-        <Link
-          to="/hogar"
-          className="bg-white rounded-2xl p-4 border border-[#E7E2DA] flex items-center justify-between gap-2"
-        >
-          <div className="flex items-center gap-3">
-            <Calendar className="w-5 h-5 text-[#3E6B5C]" />
-            <div>
-              <p className="text-sm font-bold">Hogar (Tareas, Agenda y Compras)</p>
-              <p className="text-xs text-[#536058]">
-                Estilo Tody, TimeTree, Bring! y limpieza natural
-              </p>
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 text-[#536058]" />
-        </Link>
-
-        <Link
-          to="/manual"
-          className="bg-white rounded-2xl p-4 border border-[#E7E2DA] flex items-center justify-between gap-2"
-        >
-          <div className="flex items-center gap-3">
-            <Heart className="w-5 h-5 text-[#C0503A]" />
-            <div>
-              <p className="text-sm font-bold">Manual y Cuidadores</p>
-              <p className="text-xs text-[#536058]">
-                Acuerdos compartibles por WhatsApp
-              </p>
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 text-[#536058]" />
-        </Link>
-
-        <Link
-          to="/revision"
-          className="bg-white rounded-2xl p-4 border border-[#E7E2DA] flex items-center justify-between gap-2"
-        >
-          <div className="flex items-center gap-3">
-            <Calendar className="w-5 h-5 text-[#3E6B5C]" />
-            <div>
-              <p className="text-sm font-bold">Revisión Trimestral</p>
-              <p className="text-xs text-[#536058]">
-                Checklist cada 3 meses en 4 pilares
-              </p>
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 text-[#536058]" />
+          <ChevronRight className="w-4 h-4 text-[#57534E]" />
         </Link>
       </section>
 
-      {/* iPhone-friendly Drawer for Segundo Bebé config */}
       <Drawer
         open={editingBaby}
         onClose={() => setEditingBaby(false)}
@@ -479,14 +433,14 @@ export function DashboardPage() {
       >
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-[#536058] mb-1">
+            <label className="block text-sm font-semibold text-[#57534E] mb-1">
               Nombre
             </label>
             <input
               type="text"
               value={babyName}
               onChange={(e) => setBabyName(e.target.value)}
-              className="w-full min-h-11 rounded-xl border border-[#DDD6CA] bg-white px-3.5 py-2"
+              className="w-full min-h-11 rounded-2xl border border-[#E6DFD3] bg-white px-3.5 py-2"
             />
           </div>
 
@@ -509,26 +463,26 @@ export function DashboardPage() {
 
           {babyStatus === "expecting" ? (
             <div>
-              <label className="block text-xs font-semibold text-[#536058] mb-1">
+              <label className="block text-sm font-semibold text-[#57534E] mb-1">
                 Fecha probable de parto (FPP)
               </label>
               <input
                 type="date"
                 value={babyDueDate}
                 onChange={(e) => setBabyDueDate(e.target.value)}
-                className="w-full min-h-11 rounded-xl border border-[#DDD6CA] bg-white px-3.5 py-2"
+                className="w-full min-h-11 rounded-2xl border border-[#E6DFD3] bg-white px-3.5 py-2 font-clinical"
               />
             </div>
           ) : (
             <div>
-              <label className="block text-xs font-semibold text-[#536058] mb-1">
+              <label className="block text-sm font-semibold text-[#57534E] mb-1">
                 Fecha real de nacimiento
               </label>
               <input
                 type="date"
                 value={babyBirthDate}
                 onChange={(e) => setBabyBirthDate(e.target.value)}
-                className="w-full min-h-11 rounded-xl border border-[#DDD6CA] bg-white px-3.5 py-2"
+                className="w-full min-h-11 rounded-2xl border border-[#E6DFD3] bg-white px-3.5 py-2 font-clinical"
               />
             </div>
           )}

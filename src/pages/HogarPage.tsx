@@ -21,6 +21,7 @@ import type {
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { FenixNutritionCard } from "@/components/FenixNutritionCard";
 
 type HogarTab = "tareas" | "calendario" | "compras" | "limpieza";
 
@@ -324,9 +325,11 @@ export function HogarPage() {
         </div>
       )}
 
-      {/* TAB 3: Bring!-inspired shared shopping list */}
+      {/* TAB 3: Bring!-inspired shared shopping list + Fénix Nutrition */}
       {tab === "compras" && (
         <div className="space-y-3">
+          <FenixNutritionCard />
+
           <Card>
             <CardContent>
               <form onSubmit={handleAddShop} className="flex flex-col sm:flex-row gap-2">

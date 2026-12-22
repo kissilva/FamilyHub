@@ -11,7 +11,9 @@ import {
   Siren,
   Copy,
   Check,
+  Plus,
 } from "lucide-react";
+import { Drawer } from "@/components/ui/drawer";
 import { useFamily } from "@/context/FamilyContext";
 import { calculatePetExactAge } from "@/lib/age";
 import {
@@ -29,9 +31,10 @@ import { Badge } from "@/components/ui/badge";
 
 type PetTab = "alertas" | "timeline" | "pendientes" | "convivencia" | "entreno";
 
-export function PetsPage() {
+export function PetsPage({ embedded = false }: { embedded?: boolean }) {
   const {
     state,
+    addPetTimelineEntry,
     togglePetPendingCheck,
     updatePetPendingCheckNote,
     toggleSeniorPainItem,
@@ -45,6 +48,13 @@ export function PetsPage() {
   );
   const [tab, setTab] = useState<PetTab>("alertas");
   const [copiedRules, setCopiedRules] = useState(false);
+  const [openLogDrawer, setOpenLogDrawer] = useState(false);
+  const [logTitle, setLogTitle] = useState("");
+  const [logDate, setLogDate] = useState(() =>
+    new Date().toISOString().slice(0, 10)
+  );
+  const [logWeight, setLogWeight] = useState("");
+  const [logSummary, setLogSummary] = useState("");
 
   const pet = state.pets.find((p) => p.id === selectedPetId) ?? state.pets[0];
   const petAge = useMemo(
@@ -58,15 +68,26 @@ export function PetsPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-bold flex items-center gap-2">
-          <PawPrint className="w-5 h-5 text-[#3E6B5C]" />
-          Bienestar Animal
-        </h1>
-        <p className="text-xs text-[#536058] mt-0.5">
-          Historial clínico real, 16 pendientes, cepillado y convivencia segura.
-        </p>
-      </div>
+      {!embedded && (
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h1 className="font-display text-xl font-bold flex items-center gap-2">
+              <PawPrint className="w-5 h-5 text-[#0369A1]" />
+              Bienestar Animal
+            </h1>
+            <p className="text-xs text-[#57534E] mt-0.5">
+              Historial clínico real, 16 pendientes, RCP 7 pasos y kit viajero.
+            </p>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => setOpenLogDrawer(true)}
+          >
+            <Plus className="w-4 h-4" /> Registrar
+          </Button>
+        </div>
+      )}
 
       {/* Pet Selector */}
       <div className="grid grid-cols-3 gap-2">
@@ -107,7 +128,17 @@ export function PetsPage() {
                 <h2 className="text-base font-bold">
                   {pet.name} · {pet.breedOrType}
                 </h2>
-                <Badge>{pet.weightDisplay}</Badge>
+                <div className="flex items-center gap-2">
+                  <Badge className="font-clinical">{pet.weightDisplay}</Badge>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => setOpenLogDrawer(true)}
+                  >
+                    <Plus className="w-4 h-4" /> Consulta / Examen
+                  </Button>
+                </div>
               </div>
               <p className="text-xs text-[#536058]">
                 Nac. {pet.birthDate} ({petAge.formatted}) · {pet.temperament}
@@ -501,6 +532,65 @@ export function PetsPage() {
           )}
         </>
       )}
+      <Drawer
+        open={openLogDrawer}
+        onClose={() => setOpenLogDrawer(false)}
+        title={`Registrar consulta o examen · ${pet?.name || ""}`}
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!pet || !logTitle.trim()) return;
+            addPetTimelineEntry(pet.id, {
+              date: logDate,
+              type: "vet_visit",
+              title: logTitle.trim(),
+              summary: logSummary.trim() || "Registro clínico añadido.",
+              weightAtDate: logWeight.trim() || undefined,
+            });
+            setLogTitle("");
+            setLogWeight("");
+            setLogSummary("");
+            setOpenLogDrawer(false);
+            setTab("timeline");
+          }}
+          className="space-y-3.5"
+        >
+          <input
+            type="text"
+            required
+            value={logTitle}
+            onChange={(e) => setLogTitle(e.target.value)}
+            placeholder="Ej. Control neurológico, creatinina, vacuna..."
+            className="w-full min-h-11 rounded-xl border border-[#E6DFD3] bg-white px-3.5"
+          />
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="date"
+              value={logDate}
+              onChange={(e) => setLogDate(e.target.value)}
+              className="min-h-11 rounded-xl border border-[#E6DFD3] bg-white px-3 font-clinical"
+            />
+            <input
+              type="text"
+              value={logWeight}
+              onChange={(e) => setLogWeight(e.target.value)}
+              placeholder="Peso (ej. 26 kg)"
+              className="min-h-11 rounded-xl border border-[#E6DFD3] bg-white px-3 font-clinical"
+            />
+          </div>
+          <textarea
+            rows={3}
+            value={logSummary}
+            onChange={(e) => setLogSummary(e.target.value)}
+            placeholder="Hallazgos, medicamento o próximo paso..."
+            className="w-full rounded-xl border border-[#E6DFD3] bg-white p-3.5"
+          />
+          <Button type="submit" className="w-full">
+            <Check className="w-4 h-4" /> Guardar en historial
+          </Button>
+        </form>
+      </Drawer>
     </div>
   );
 }
