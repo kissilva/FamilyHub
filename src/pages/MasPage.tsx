@@ -11,11 +11,19 @@ import {
   Home,
   ShieldCheck,
   ListChecks,
+  GraduationCap,
 } from "lucide-react";
 import { useFamily } from "@/context/FamilyContext";
 import { Card } from "@/components/ui/card";
 
 const ITEMS = [
+  {
+    href: "/academia",
+    title: "Academia Familiar (Dummy → Experto)",
+    subtitle: "8 módulos 24–36m, simulador de crisis, filosofía y tracker",
+    icon: GraduationCap,
+    accent: "bg-[#EAF1EE] text-[#3F6258]",
+  },
   {
     href: "/rutinas?tab=protocolos",
     title: "Protocolos SOS y Batallas",

@@ -2,6 +2,8 @@
 // Módulo de enseñanza progresiva de habilidades prácticas y banco de juego con propósito (18–36 meses).
 // Fuentes base: CDC "Learn the Signs. Act Early.", AAP HealthyChildren, Montessori práctico en casa y AVSAB.
 
+import type { DeviceTarget } from "@/types/family";
+
 export interface PracticalSkillPlan {
   id: string;
   title: string;
@@ -24,10 +26,40 @@ export interface PurposefulPlayItem {
   area: PlayArea;
   title: string;
   durationMin: number;
+  deviceTarget?: DeviceTarget;
+  readinessCues?: string[];
   materialsAtHome: string[];
   howToPlay: string[];
   skillDeveloped: string;
   source: string;
+}
+
+export function getPlayReadinessCues(item: PurposefulPlayItem): string[] {
+  if (item.readinessCues && item.readinessCues.length > 0) {
+    return item.readinessCues;
+  }
+  switch (item.area) {
+    case "lenguaje_vocabulario":
+      return [
+        "Señala objetos cotidianos y disfruta imitar sonidos o palabras nuevas.",
+        "Mantiene atención conjunta 3–5 minutos cuando narras con calma.",
+      ];
+    case "motricidad_fina":
+      return [
+        "Sostiene objetos pequeños con pinza sin llevárselos constantemente a la boca.",
+        "Muestra curiosidad por abrir, trasvasar o encajar objetos de casa.",
+      ];
+    case "regulacion_emocional":
+      return [
+        "Se encuentra en momento tranquilo (no en pico de pataleta) para practicar el juego.",
+        "Imita gestos simples como soplar, abrazar o escuchar sonidos del entorno.",
+      ];
+    case "juego_autonomo":
+      return [
+        "Explora 5–10 minutos en zona segura mientras el adulto permanece cerca.",
+        "Disfruta clasificar, destapar o rescatar objetos sencillos.",
+      ];
+  }
 }
 
 export const PRACTICAL_SKILL_PLANS: PracticalSkillPlan[] = [

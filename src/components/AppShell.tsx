@@ -17,8 +17,12 @@ import {
   ListChecks,
   Home,
   PhoneCall,
+  GraduationCap,
+  Smartphone,
+  Laptop,
 } from "lucide-react";
 import { useFamily } from "@/context/FamilyContext";
+import { useDeviceContext } from "@/hooks/useDeviceContext";
 import type { ParentAuthor } from "@/types/family";
 import { cn } from "@/lib/utils";
 import { EmergencyDrawer } from "./EmergencyDrawer";
@@ -41,6 +45,7 @@ const MOBILE_TABS = [
 ];
 
 const DESKTOP_SECONDARY = [
+  { href: "/academia", label: "Academia (Dummy → Experto)", icon: GraduationCap },
   { href: "/rutinas?tab=protocolos", label: "Protocolos SOS (17)", icon: ShieldCheck },
   { href: "/plan?tab=ruta_hijos", label: "Ruta Hijos (0–24m)", icon: Sparkles },
   { href: "/plan?tab=habilidades", label: "Habilidades y Juegos", icon: ListChecks },
@@ -56,6 +61,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { pathname, search } = useLocation();
   const currentLocation = `${pathname}${search}`;
   const { state, cloudSyncStatus, setActiveParent } = useFamily();
+  const { isIphone, toggleDeviceMode } = useDeviceContext();
   const [isOffline, setIsOffline] = useState(
     typeof navigator !== "undefined" ? !navigator.onLine : false
   );
@@ -145,6 +151,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="space-y-2 pt-4">
           <button
             type="button"
+            onClick={toggleDeviceMode}
+            className="w-full min-h-10 flex items-center justify-between px-3.5 rounded-2xl bg-[#F3EFE6] text-xs font-semibold text-[#292524] hover:bg-[#EAE3D7] transition"
+          >
+            <span className="flex items-center gap-2">
+              {isIphone ? (
+                <Smartphone className="w-3.5 h-3.5 text-[#B45339]" />
+              ) : (
+                <Laptop className="w-3.5 h-3.5 text-[#3F6258]" />
+              )}
+              {isIphone ? "Modo iPhone" : "Modo Mac"}
+            </span>
+            <span className="text-[11px] text-[#57534E]">Cambiar</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setEmergencyOpen(true)}
             className="w-full min-h-11 flex items-center justify-center gap-2 px-3.5 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-xs font-bold hover:bg-[#FEE2E2] transition"
           >
@@ -220,6 +242,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={toggleDeviceMode}
+                aria-label="Cambiar modo iPhone o Mac"
+                className="min-h-11 min-w-11 px-2.5 rounded-2xl bg-white border border-[#E6DFD3] text-xs font-semibold flex items-center justify-center gap-1 active:scale-95 transition"
+              >
+                {isIphone ? (
+                  <Smartphone className="w-4 h-4 text-[#B45339]" />
+                ) : (
+                  <Laptop className="w-4 h-4 text-[#3F6258]" />
+                )}
+              </button>
+
               <button
                 type="button"
                 onClick={() => setEmergencyOpen(true)}

@@ -1,9 +1,11 @@
 import { INITIAL_FAMILY_STATE } from "@/data/initialData";
 import type {
+  AcademyProgressState,
   ChildProfile,
   DevelopmentObservation,
   EmergencyContact,
   FamilyState,
+  FavoriteSosScript,
   FlexibleRoutinesState,
   HomeOpsState,
   ManualSection,
@@ -92,6 +94,49 @@ function mergeEmergencyContacts(
       name: typeof existing.name === "string" ? existing.name : def.name,
     };
   });
+}
+
+function mergeAcademyProgress(
+  saved?: Partial<AcademyProgressState>
+): AcademyProgressState {
+  const defaults = INITIAL_FAMILY_STATE.academyProgress ?? {
+    completedModuleIds: [],
+    completedDrillIds: [],
+    favoriteSosScripts: [],
+    habitTrackerDates: {},
+  };
+  if (!saved) return defaults;
+
+  const habitTrackerDates: Record<string, string[]> = {};
+  for (const [habitId, dates] of Object.entries(saved.habitTrackerDates ?? {})) {
+    if (Array.isArray(dates)) {
+      habitTrackerDates[habitId] = dates.filter(
+        (d): d is string => typeof d === "string"
+      );
+    }
+  }
+
+  const favoriteSosScripts: FavoriteSosScript[] = Array.isArray(
+    saved.favoriteSosScripts
+  )
+    ? saved.favoriteSosScripts.filter(
+        (item): item is FavoriteSosScript =>
+          Boolean(item) &&
+          typeof item.id === "string" &&
+          typeof item.script === "string"
+      )
+    : [];
+
+  return {
+    completedModuleIds: Array.isArray(saved.completedModuleIds)
+      ? saved.completedModuleIds.filter((id): id is string => typeof id === "string")
+      : [],
+    completedDrillIds: Array.isArray(saved.completedDrillIds)
+      ? saved.completedDrillIds.filter((id): id is string => typeof id === "string")
+      : [],
+    favoriteSosScripts,
+    habitTrackerDates,
+  };
 }
 
 function mergeHomeOps(saved?: Partial<HomeOpsState>): HomeOpsState {
@@ -241,6 +286,7 @@ export function normalizeFamilyState(parsed?: Partial<FamilyState> | null): Fami
     petTraining: parsed.petTraining ?? INITIAL_FAMILY_STATE.petTraining,
     emergencyContacts: mergeEmergencyContacts(parsed.emergencyContacts),
     homeOps: mergeHomeOps(parsed.homeOps),
+    academyProgress: mergeAcademyProgress(parsed.academyProgress),
   };
 }
 

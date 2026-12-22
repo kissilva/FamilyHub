@@ -14,8 +14,12 @@ import {
   Home,
   ListChecks,
   Compass,
+  GraduationCap,
+  Smartphone,
+  Laptop,
 } from "lucide-react";
 import { useFamily } from "@/context/FamilyContext";
+import { useDeviceContext } from "@/hooks/useDeviceContext";
 import {
   calculateExactAge,
   calculatePetExactAge,
@@ -38,6 +42,7 @@ function getDefaultBlock(): RoutineBlock {
 
 export function DashboardPage() {
   const { state, updateChild, toggleRoutineHabit } = useFamily();
+  const { isIphone, toggleDeviceMode } = useDeviceContext();
   const [editingBaby, setEditingBaby] = useState(false);
   const [activeBlock, setActiveBlock] = useState<RoutineBlock>(getDefaultBlock);
   const [affirmationIdx, setAffirmationIdx] = useState(() => {
@@ -158,7 +163,98 @@ export function DashboardPage() {
         </div>
       </section>
 
-      {/* 2. Alerta clínica real */}
+      {/* 2. Modo Contextual Multi-Dispositivo (iPhone Acción vs Mac Estudio) */}
+      <Card
+        className={
+          isIphone
+            ? "bg-[#FDF1ED]/80 border-[#F0CFC5]"
+            : "bg-[#EAF1EE]/80 border-[#C7DBD3]"
+        }
+      >
+        <CardContent className="space-y-3 py-4">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2">
+              {isIphone ? (
+                <Smartphone className="w-4 h-4 text-[#B45339]" />
+              ) : (
+                <Laptop className="w-4 h-4 text-[#3F6258]" />
+              )}
+              <p className="font-display text-sm font-bold text-[#292524]">
+                {isIphone
+                  ? "Modo iPhone · Acción en Movimiento"
+                  : "Modo Mac · Estudio y Planeación"}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={toggleDeviceMode}
+              className="min-h-9 px-3 rounded-xl bg-white border border-[#E6DFD3] text-xs font-semibold text-[#57534E]"
+            >
+              Cambiar a {isIphone ? "Mac" : "iPhone"}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {isIphone ? (
+              <>
+                <Link
+                  to="/rutinas?tab=protocolos"
+                  className="min-h-11 rounded-xl bg-white border border-[#E6DFD3] px-3 py-2 text-xs font-semibold text-[#B91C1C] flex items-center justify-center text-center"
+                >
+                  SOS 15s + Batallas
+                </Link>
+                <Link
+                  to="/plan?tab=habilidades"
+                  className="min-h-11 rounded-xl bg-white border border-[#E6DFD3] px-3 py-2 text-xs font-semibold text-[#292524] flex items-center justify-center text-center"
+                >
+                  Juego 5–10m hoy
+                </Link>
+                <Link
+                  to="/plan?tab=ruta_hijos"
+                  className="min-h-11 rounded-xl bg-white border border-[#E6DFD3] px-3 py-2 text-xs font-semibold text-[#292524] flex items-center justify-center text-center"
+                >
+                  Canciones / Podcasts
+                </Link>
+                <Link
+                  to="/academia"
+                  className="min-h-11 rounded-xl bg-white border border-[#E6DFD3] px-3 py-2 text-xs font-semibold text-[#3F6258] flex items-center justify-center text-center"
+                >
+                  Academia + Simulador
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/academia"
+                  className="min-h-11 rounded-xl bg-white border border-[#E6DFD3] px-3 py-2 text-xs font-semibold text-[#3F6258] flex items-center justify-center gap-1 text-center"
+                >
+                  <GraduationCap className="w-3.5 h-3.5" /> Academia 24–36m
+                </Link>
+                <Link
+                  to="/manual"
+                  className="min-h-11 rounded-xl bg-white border border-[#E6DFD3] px-3 py-2 text-xs font-semibold text-[#292524] flex items-center justify-center text-center"
+                >
+                  Manual Markdown
+                </Link>
+                <Link
+                  to="/rutinas"
+                  className="min-h-11 rounded-xl bg-white border border-[#E6DFD3] px-3 py-2 text-xs font-semibold text-[#292524] flex items-center justify-center text-center"
+                >
+                  Diseño de Rutinas
+                </Link>
+                <Link
+                  to="/revision"
+                  className="min-h-11 rounded-xl bg-white border border-[#E6DFD3] px-3 py-2 text-xs font-semibold text-[#292524] flex items-center justify-center text-center"
+                >
+                  Revisión Trimestral
+                </Link>
+              </>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* 3. Alerta clínica real */}
       {maraUrgent && (
         <Link
           to="/cuidados?view=mascotas"

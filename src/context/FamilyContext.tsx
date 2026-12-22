@@ -141,6 +141,15 @@ interface FamilyContextValue {
   toggleShoppingItem: (itemId: string) => void;
   clearBoughtShoppingItems: () => void;
   togglePetTravelKitItem: (itemId: string) => void;
+  toggleAcademyModuleComplete: (moduleId: string) => void;
+  markAcademyDrillComplete: (drillId: string) => void;
+  saveFavoriteSosScript: (payload: {
+    moduleId: string;
+    title: string;
+    script: string;
+  }) => void;
+  removeFavoriteSosScript: (scriptId: string) => void;
+  toggleAcademyHabitToday: (habitId: string) => void;
   resetDemoData: () => Promise<void>;
 }
 
@@ -1043,6 +1052,102 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const toggleAcademyModuleComplete = useCallback((moduleId: string) => {
+    setState((prev) => {
+      const ap = prev.academyProgress ?? INITIAL_FAMILY_STATE.academyProgress!;
+      const exists = ap.completedModuleIds.includes(moduleId);
+      return {
+        ...prev,
+        academyProgress: {
+          ...ap,
+          completedModuleIds: exists
+            ? ap.completedModuleIds.filter((id) => id !== moduleId)
+            : [...ap.completedModuleIds, moduleId],
+        },
+      };
+    });
+  }, []);
+
+  const markAcademyDrillComplete = useCallback((drillId: string) => {
+    setState((prev) => {
+      const ap = prev.academyProgress ?? INITIAL_FAMILY_STATE.academyProgress!;
+      if (ap.completedDrillIds.includes(drillId)) return prev;
+      return {
+        ...prev,
+        academyProgress: {
+          ...ap,
+          completedDrillIds: [...ap.completedDrillIds, drillId],
+        },
+      };
+    });
+  }, []);
+
+  const saveFavoriteSosScript = useCallback(
+    (payload: { moduleId: string; title: string; script: string }) => {
+      setState((prev) => {
+        const ap = prev.academyProgress ?? INITIAL_FAMILY_STATE.academyProgress!;
+        const exists = ap.favoriteSosScripts.some(
+          (item) => item.script === payload.script
+        );
+        if (exists) return prev;
+        return {
+          ...prev,
+          academyProgress: {
+            ...ap,
+            favoriteSosScripts: [
+              {
+                id: `fav-sos-${Date.now()}`,
+                moduleId: payload.moduleId,
+                title: payload.title,
+                script: payload.script,
+                savedAt: new Date().toISOString(),
+              },
+              ...ap.favoriteSosScripts,
+            ],
+          },
+        };
+      });
+    },
+    []
+  );
+
+  const removeFavoriteSosScript = useCallback((scriptId: string) => {
+    setState((prev) => {
+      const ap = prev.academyProgress ?? INITIAL_FAMILY_STATE.academyProgress!;
+      return {
+        ...prev,
+        academyProgress: {
+          ...ap,
+          favoriteSosScripts: ap.favoriteSosScripts.filter(
+            (item) => item.id !== scriptId
+          ),
+        },
+      };
+    });
+  }, []);
+
+  const toggleAcademyHabitToday = useCallback((habitId: string) => {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    setState((prev) => {
+      const ap = prev.academyProgress ?? INITIAL_FAMILY_STATE.academyProgress!;
+      const existing = ap.habitTrackerDates[habitId] ?? [];
+      const hasToday = existing.includes(todayIso);
+      const nextDates = hasToday
+        ? existing.filter((d) => d !== todayIso)
+        : [todayIso, ...existing].slice(0, 60);
+      return {
+        ...prev,
+        academyProgress: {
+          ...ap,
+          habitTrackerDates: {
+            ...ap.habitTrackerDates,
+            [habitId]: nextDates,
+          },
+        },
+      };
+    });
+  }, []);
+
   const resetDemoData = useCallback(async () => {
     const fresh = await resetOfflineFamilyState();
     setState(fresh);
@@ -1103,6 +1208,11 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
         toggleShoppingItem,
         clearBoughtShoppingItems,
         togglePetTravelKitItem,
+        toggleAcademyModuleComplete,
+        markAcademyDrillComplete,
+        saveFavoriteSosScript,
+        removeFavoriteSosScript,
+        toggleAcademyHabitToday,
         resetDemoData,
       }}
     >

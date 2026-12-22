@@ -1066,4 +1066,10 @@ No buscamos hijos obedientes por miedo ni perfectos: buscamos personas con crite
     },
   ],
   homeOps: INITIAL_HOME_OPS_STATE,
+  academyProgress: {
+    completedModuleIds: [],
+    completedDrillIds: [],
+    favoriteSosScripts: [],
+    habitTrackerDates: {},
+  },
 };

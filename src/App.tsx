@@ -13,6 +13,7 @@ import { JournalPage } from "./pages/JournalPage";
 import { ManualPage } from "./pages/ManualPage";
 import { RevisionPage } from "./pages/RevisionPage";
 import { HogarPage } from "./pages/HogarPage";
+import { AcademyPage } from "./pages/AcademyPage";
 import { NubePage } from "./pages/NubePage";
 
 export function App() {
@@ -34,6 +35,7 @@ export function App() {
             <Route path="/manual" element={<ManualPage />} />
             <Route path="/revision" element={<RevisionPage />} />
             <Route path="/hogar" element={<HogarPage />} />
+            <Route path="/academia" element={<AcademyPage />} />
             <Route path="/nube" element={<NubePage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

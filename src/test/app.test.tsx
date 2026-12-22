@@ -23,6 +23,12 @@ import {
   SCREEN_ALERT_LIST,
   SCREEN_WHITELIST,
 } from "../data/curatedResources";
+import {
+  ACADEMY_AREAS,
+  ACADEMY_HABIT_TRACKER_ITEMS,
+  ACADEMY_MODULES,
+  FAMILY_PHILOSOPHY_PRINCIPLES,
+} from "../data/familyAcademy";
 import App from "../App";
 
 describe("Cálculos evolutivos y estado inicial", () => {
@@ -193,6 +199,21 @@ describe("Cálculos evolutivos y estado inicial", () => {
     expect(COUPLE_QUARTERLY_QUESTIONS.length).toBe(7);
     expect(normalized.homeOps?.chores.length).toBeGreaterThan(0);
     expect(normalized.homeOps?.shoppingList.length).toBeGreaterThan(0);
+    expect(ACADEMY_AREAS.length).toBe(6);
+    expect(ACADEMY_MODULES.length).toBe(8);
+    expect(
+      ACADEMY_MODULES.every(
+        (m) =>
+          Boolean(m.deepGuide.whatIsHappening) &&
+          Boolean(m.deepGuide.source) &&
+          m.resources.length > 0 &&
+          m.scenarioDrill.options.length === 3 &&
+          m.scenarioDrill.options.filter((o) => o.isRecommended).length === 1
+      )
+    ).toBe(true);
+    expect(FAMILY_PHILOSOPHY_PRINCIPLES.length).toBe(5);
+    expect(ACADEMY_HABIT_TRACKER_ITEMS.length).toBe(5);
+    expect(normalized.academyProgress?.completedModuleIds).toEqual([]);
   });
 });
 

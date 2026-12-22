@@ -414,6 +414,99 @@ export interface HomeOpsState {
   petTravelKitChecks: Record<string, boolean>;
 }
 
+export type DeviceMode = "iphone" | "mac";
+export type DeviceTarget = "iphone" | "mac" | "any";
+
+export type AcademyAreaId =
+  | "regulacion_limites"
+  | "lenguaje_juego"
+  | "sueno_rutinas"
+  | "alimentacion"
+  | "fiestas_salidas"
+  | "mascotas";
+
+export type AcademyResourceKind =
+  | "book_reading"
+  | "podcast"
+  | "music_rhyme"
+  | "video"
+  | "webinar"
+  | "online_course"
+  | "official_guide";
+
+export interface AcademyResource {
+  id: string;
+  kind: AcademyResourceKind;
+  title: string;
+  creatorOrSource: string;
+  deviceTarget: DeviceTarget;
+  estimatedMinutes: number;
+  whyItHelps: string;
+  activeTask: string;
+}
+
+export interface AcademyDeepGuide {
+  whatIsHappening: string;
+  familyPhilosophy: string;
+  stepByStepPlaybook: {
+    before: string;
+    during: string;
+    after: string;
+  };
+  whatNotToDo: string[];
+  battleRule: {
+    kind: "non_negotiable" | "unnecessary_offer_choices";
+    explanation: string;
+  };
+  source: string;
+}
+
+export interface ScenarioDrillOption {
+  id: string;
+  label: string;
+  isRecommended: boolean;
+  evidenceFeedback: string;
+}
+
+export interface ScenarioDrill {
+  id: string;
+  prompt: string;
+  options: ScenarioDrillOption[];
+  sosScriptToSave: string;
+  source: string;
+}
+
+export interface AcademyModule {
+  id: string;
+  areaId: AcademyAreaId;
+  stageLabel: string;
+  level: "Dummy" | "Intermedio" | "Experto";
+  title: string;
+  subtitle: string;
+  deviceTarget: DeviceTarget;
+  estimatedMinutes: number;
+  linkedSosProtocolIds: string[];
+  linkedPlayIds: string[];
+  deepGuide: AcademyDeepGuide;
+  resources: AcademyResource[];
+  scenarioDrill: ScenarioDrill;
+}
+
+export interface FavoriteSosScript {
+  id: string;
+  moduleId: string;
+  title: string;
+  script: string;
+  savedAt: string;
+}
+
+export interface AcademyProgressState {
+  completedModuleIds: string[];
+  completedDrillIds: string[];
+  favoriteSosScripts: FavoriteSosScript[];
+  habitTrackerDates: Record<string, string[]>; // habitId -> YYYY-MM-DD[]
+}
+
 export interface FamilyState {
   familyName: string;
   parents: ["Andrés", "Viviana"];
@@ -431,4 +524,5 @@ export interface FamilyState {
   petTraining: PetTrainingState;
   emergencyContacts?: EmergencyContact[];
   homeOps?: HomeOpsState;
+  academyProgress?: AcademyProgressState;
 }
