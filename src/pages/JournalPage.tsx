@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { BookOpen, Plus, Sparkles, Trash2, Loader2, X } from "lucide-react";
 import { useFamily } from "@/context/FamilyContext";
+import { detectJournalRecommendations } from "@/lib/continuityEngine";
 import type {
   AdvisorContext,
   JournalCategory,
@@ -10,6 +12,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Drawer } from "@/components/ui/drawer";
+import { getApiAuthHeaders } from "@/lib/authHeaders";
 
 const CONTEXTS: AdvisorContext[] = [
   "Mariana",
@@ -40,6 +43,11 @@ export function JournalPage() {
     [state.journalEntries, filterContext]
   );
 
+  const recommendations = useMemo(
+    () => detectJournalRecommendations(filtered),
+    [filtered]
+  );
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !description.trim()) return;
@@ -62,9 +70,10 @@ export function JournalPage() {
   const handleAnalyze = async () => {
     setAnalyzing(true);
     try {
+      const authHeaders = await getApiAuthHeaders();
       const res = await fetch("/api/analyze-patterns", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeaders },
         body: JSON.stringify({
           entries: filtered,
           periodLabel: "Patrones del mes",
@@ -113,6 +122,43 @@ export function JournalPage() {
           </>
         )}
       </Button>
+
+      {recommendations.length > 0 && (
+        <Card className="bg-[var(--surface-soft)] border-[var(--border-warm)]">
+          <CardContent className="space-y-2 py-3.5">
+            <p className="text-xs font-bold uppercase tracking-wide text-[var(--fh-coffee)]">
+              Acciones sugeridas según tu Bitácora
+            </p>
+            {recommendations.map((rec) => (
+              <div
+                key={rec.id}
+                className="rounded-xl bg-white border border-[var(--border-subtle)] p-3 space-y-1.5"
+              >
+                <p className="text-xs font-bold text-[var(--text-primary)]">
+                  {rec.patternLabel}
+                </p>
+                <p className="text-[11px] text-[var(--text-secondary)]">
+                  {rec.evidenceSummary}
+                </p>
+                <div className="flex flex-wrap gap-2 pt-0.5 text-[11px] font-semibold">
+                  <Link
+                    to={rec.routeSos}
+                    className="text-[var(--status-danger)] hover:underline"
+                  >
+                    Abrir SOS: {rec.sosTitle}
+                  </Link>
+                  <Link
+                    to={rec.routeAcademy}
+                    className="text-[var(--brand-primary)] hover:underline"
+                  >
+                    Estudiar en Academia: {rec.academyTitle}
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       {analysis && (
         <Card className="border-2 border-[#3E6B5C]/30">

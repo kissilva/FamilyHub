@@ -3,6 +3,7 @@ import { ExternalLink, RefreshCw, Salad } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { getApiAuthHeaders } from "@/lib/authHeaders";
 import {
   loadCachedFenixNutrition,
   parseFenixNutritionResponse,
@@ -75,9 +76,10 @@ export function FenixNutritionCard() {
     }
 
     try {
+      const authHeaders = await getApiAuthHeaders();
       const response = await fetch("/api/fenix-nutrition", {
         method: "GET",
-        headers: { Accept: "application/json" },
+        headers: { Accept: "application/json", ...authHeaders },
       });
       if (!response.ok) throw new Error("Nutrition summary unavailable");
       const result = parseFenixNutritionResponse(await response.json());

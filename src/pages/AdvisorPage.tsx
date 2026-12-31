@@ -21,6 +21,7 @@ import {
   calculateSecondBabyStatus,
 } from "@/lib/age";
 import { buildPetsClinicalPromptContext } from "@/lib/petContext";
+import { getApiAuthHeaders } from "@/lib/authHeaders";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -89,9 +90,10 @@ export function AdvisorPage() {
     setLoading(true);
     setError(null);
     try {
+      const authHeaders = await getApiAuthHeaders();
       const res = await fetch("/api/advisor", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeaders },
         body: JSON.stringify({
           context,
           situation: situation.trim(),

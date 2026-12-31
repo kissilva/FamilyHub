@@ -23,6 +23,11 @@ export interface MasteryReadingRow {
   last_session_note: string | null;
 }
 
+export interface CloudPushResult {
+  ok: boolean;
+  error?: string;
+}
+
 export async function getCurrentSyncSession(): Promise<SupabaseSyncSession | null> {
   const supabase = getSupabaseClient();
   if (!supabase) return null;
@@ -43,8 +48,8 @@ export async function getCurrentSyncSession(): Promise<SupabaseSyncSession | nul
   return {
     userId: session.user.id,
     email: session.user.email || "",
-    familyId: (membership?.family_id as string | undefined) ?? null,
-    displayName: (membership?.display_name as string | undefined) ?? null,
+    familyId: membership?.family_id ?? null,
+    displayName: membership?.display_name ?? null,
   };
 }
 
@@ -66,6 +71,13 @@ export async function signOutSupabase() {
   const supabase = getSupabaseClient();
   if (!supabase) return;
   await supabase.auth.signOut();
+  if (typeof caches !== "undefined") {
+    try {
+      await caches.delete("supabase-rest-cache");
+    } catch {
+      // ignore Cache API unavailable
+    }
+  }
 }
 
 export async function createCloudFamily(
@@ -104,46 +116,55 @@ export async function joinCloudFamily(
 
 export async function pullCloudFamilyState(
   familyId: string
-): Promise<FamilyState | null> {
+): Promise<Partial<FamilyState> | null> {
   const supabase = getSupabaseClient();
   if (!supabase) return null;
 
-  const { data, error } = await supabase
-    .from("family_sync_state")
-    .select("state_json")
-    .eq("family_id", familyId)
-    .maybeSingle();
+  try {
+    const { data, error } = await supabase
+      .from("family_sync_state")
+      .select("state_json")
+      .eq("family_id", familyId)
+      .maybeSingle();
 
-  if (error || !data?.state_json) return null;
-  return data.state_json as FamilyState;
+    if (error || !data?.state_json) return null;
+    return data.state_json;
+  } catch {
+    return null;
+  }
 }
 
 export async function pushCloudFamilyState(
   familyId: string,
   userId: string,
   state: FamilyState
-): Promise<void> {
+): Promise<CloudPushResult> {
   const supabase = getSupabaseClient();
-  if (!supabase) return;
+  if (!supabase) return { ok: false, error: "Supabase no configurado" };
 
-  const { error } = await supabase.from("family_sync_state").upsert(
-    {
-      family_id: familyId,
-      state_json: state,
-      updated_by: userId,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "family_id" }
-  );
+  try {
+    const { error } = await supabase.from("family_sync_state").upsert(
+      {
+        family_id: familyId,
+        state_json: state,
+        updated_by: userId,
+        updated_at: state.syncMeta?.updatedAt ?? new Date().toISOString(),
+      },
+      { onConflict: "family_id" }
+    );
 
-  if (error) {
-    console.error("Error pushing state to Supabase:", error.message);
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "Sin conexión para sincronizar" };
   }
 }
 
 /**
- * Lectura federada en solo lectura desde mastery.parenting_reading_view
- * Sin duplicar inventarios en nucleo_familiar.
+ * Lectura federada en solo lectura desde mastery.parenting_reading_view.
+ * Sin duplicar inventarios ni escribir jamás en el esquema mastery.
  */
 export async function fetchFederatedParentingReading(): Promise<{
   items: FamilyLibraryItem[];

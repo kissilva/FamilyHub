@@ -1,20 +1,36 @@
 import { parseFinancialOsSummary } from "../src/lib/financialOsContract.js";
+import {
+  applySecurityHeaders,
+  checkRateLimit,
+  verifySupabaseAuth,
+  type ApiRequest,
+  type ApiResponse,
+} from "./_lib/security.js";
 
-interface VercelRequest {
-  method?: string;
-}
+const FINANCIAL_OS_RATE_LIMIT = { limit: 30, windowMs: 60_000 };
 
-interface VercelResponse {
-  status: (code: number) => VercelResponse;
-  json: (data: unknown) => void;
-  setHeader?: (name: string, value: string) => void;
-}
-
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: ApiRequest, res: ApiResponse) {
   // FinancialOS prohíbe cachear respuestas financieras autenticadas
-  res.setHeader?.("Cache-Control", "no-store");
+  applySecurityHeaders(res);
+
   if (req.method !== "GET") {
     return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  const auth = await verifySupabaseAuth(req);
+  if (!auth.ok) {
+    return res.status(auth.status).json({ error: auth.error });
+  }
+
+  const rate = checkRateLimit(
+    `financial-os:${auth.userId}`,
+    FINANCIAL_OS_RATE_LIMIT
+  );
+  if (!rate.allowed) {
+    res.setHeader?.("Retry-After", String(rate.retryAfterSeconds));
+    return res.status(429).json({
+      error: "Demasiadas consultas seguidas. Espera unos segundos.",
+    });
   }
 
   const baseUrl = process.env.FINANCIAL_OS_API_BASE_URL?.trim();

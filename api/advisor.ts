@@ -1,20 +1,59 @@
-interface AdvisorRequestBody {
-  context: string;
-  situation: string;
-  exactAgesSummary: string;
-  petsClinicalContext?: string;
-  activeParent?: string;
-}
+import { z } from "zod";
+import {
+  applySecurityHeaders,
+  checkRateLimit,
+  parseAndLimitJsonBody,
+  verifySupabaseAuth,
+  type ApiRequest,
+  type ApiResponse,
+} from "./_lib/security.js";
+import { callGeminiStructuredJson } from "./_lib/gemini.js";
 
-interface VercelRequest {
-  method?: string;
-  body?: unknown;
-}
+const ADVISOR_MAX_BODY_BYTES = 24_576; // 24 KB
+const ADVISOR_RATE_LIMIT = { limit: 15, windowMs: 60_000 };
 
-interface VercelResponse {
-  status: (code: number) => VercelResponse;
-  json: (data: unknown) => void;
-}
+const AdvisorRequestSchema = z.object({
+  context: z.enum([
+    "Mariana",
+    "Segundo Bebé",
+    "Pareja/Yo",
+    "Mascotas",
+    "Familia Extensa",
+  ]),
+  situation: z.string().trim().min(3, "Describe brevemente la situación.").max(2500),
+  exactAgesSummary: z.string().trim().min(1).max(1000),
+  petsClinicalContext: z.string().max(12_000).optional(),
+  activeParent: z.enum(["Andrés", "Viviana", "Ambos"]).optional(),
+});
+
+type AdvisorRequestBody = z.infer<typeof AdvisorRequestSchema>;
+
+const AdvisorGeminiOutputSchema = z.object({
+  stageDiagnosis: z.object({
+    summary: z.string().min(1),
+    exactAgeContext: z.string().min(1),
+  }),
+  evidence: z.object({
+    facts: z.array(z.string().min(1)).min(1),
+    mythsToAvoid: z.array(z.string().min(1)),
+    sources: z.array(z.string().min(1)).min(1),
+  }),
+  actionPlan: z.object({
+    whatToDo: z.array(z.string().min(1)).min(1),
+    exactScript: z.string().min(1),
+    whatToAvoid: z.array(z.string().min(1)).min(1),
+  }),
+  parentalSelfCheck: z.array(z.string().min(1)).min(1),
+  redFlags: z.object({
+    specialist: z.enum([
+      "Pediatra",
+      "Psicólogo infantil / familiar",
+      "Veterinario / Etólogo clínico",
+      "Profesional de salud",
+    ]),
+    signals: z.array(z.string().min(1)).min(1),
+  }),
+});
 
 function buildSystemPrompt(petsClinicalContext?: string): string {
   const clinicalBlock = petsClinicalContext
@@ -74,12 +113,12 @@ function buildFallbackResponse(body: AdvisorRequestBody) {
         "¿Ya llamé a la línea 123, pediatra o clínica veterinaria 24h?",
       ],
       redFlags: {
-        specialist: "Profesional de salud",
+        specialist: "Profesional de salud" as const,
         signals: [
           "Dificultad para respirar, decaimiento extremo, sangrado activo, convulsión o pérdida de conciencia.",
         ],
       },
-      sourceMode: "fallback",
+      sourceMode: "fallback" as const,
     };
   }
 
@@ -120,14 +159,14 @@ function buildFallbackResponse(body: AdvisorRequestBody) {
         "¿Hay pendientes clínicos por completar en la ficha de mascotas?",
       ],
       redFlags: {
-        specialist: "Veterinario / Etólogo clínico",
+        specialist: "Veterinario / Etólogo clínico" as const,
         signals: [
           "Mara: pérdida de control urinario, arrastre de patas traseras, dolor agudo o crecimiento/sangrado oral.",
           "Arya: lesiones cutáneas activas o escalada de guardia.",
           "Micaela: sed excesiva, vómitos, decaimiento o cojera.",
         ],
       },
-      sourceMode: "fallback",
+      sourceMode: "fallback" as const,
     };
   }
 
@@ -166,75 +205,64 @@ function buildFallbackResponse(body: AdvisorRequestBody) {
       "¿Anticipé la transición unos minutos antes o hubo hambre/sueño detrás?",
     ],
     redFlags: {
-      specialist: "Pediatra",
+      specialist: "Pediatra" as const,
       signals: [
         "Pérdida de habilidades ya adquiridas (lenguaje, contacto visual o motoras).",
         "Desbordes extremos persistentes con autolesión o regresión marcada.",
       ],
     },
-    sourceMode: "fallback",
+    sourceMode: "fallback" as const,
   };
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: ApiRequest, res: ApiResponse) {
+  applySecurityHeaders(res);
+
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  try {
-    const body = (typeof req.body === "string"
-      ? JSON.parse(req.body)
-      : req.body) as AdvisorRequestBody;
-
-    if (!body?.situation?.trim()) {
-      return res
-        .status(400)
-        .json({ error: "Describe brevemente la situación para orientarte." });
-    }
-
-    const apiKey = process.env.GEMINI_API_KEY;
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-
-    if (!apiKey) {
-      return res.status(200).json(buildFallbackResponse(body));
-    }
-
-    const userPrompt = `Contexto: ${body.context}\nConsultando: ${body.activeParent || "Andrés/Viviana"}\nEdades y familia:\n${body.exactAgesSummary}\n\nSituación:\n"${body.situation.trim()}"`;
-
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-    const upstream = await fetch(geminiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        system_instruction: {
-          parts: [{ text: buildSystemPrompt(body.petsClinicalContext) }],
-        },
-        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-        generationConfig: {
-          temperature: 0.4,
-          responseMimeType: "application/json",
-        },
-      }),
-    });
-
-    if (!upstream.ok) {
-      return res.status(200).json(buildFallbackResponse(body));
-    }
-
-    const data = (await upstream.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) {
-      return res.status(200).json(buildFallbackResponse(body));
-    }
-
-    const parsed = JSON.parse(rawText) as Record<string, unknown>;
-    return res.status(200).json({ ...parsed, sourceMode: "gemini" });
-  } catch {
-    return res
-      .status(500)
-      .json({ error: "No pudimos procesar la consulta en este momento." });
+  const auth = await verifySupabaseAuth(req);
+  if (!auth.ok) {
+    return res.status(auth.status).json({ error: auth.error });
   }
+
+  const rate = checkRateLimit(`advisor:${auth.userId}`, ADVISOR_RATE_LIMIT);
+  if (!rate.allowed) {
+    res.setHeader?.("Retry-After", String(rate.retryAfterSeconds));
+    return res.status(429).json({
+      error: "Demasiadas consultas seguidas. Espera unos segundos e intenta de nuevo.",
+    });
+  }
+
+  const parsedPayload = parseAndLimitJsonBody(req, ADVISOR_MAX_BODY_BYTES);
+  if (!parsedPayload.ok) {
+    return res.status(parsedPayload.status).json({ error: parsedPayload.error });
+  }
+
+  const validatedInput = AdvisorRequestSchema.safeParse(parsedPayload.parsedBody);
+  if (!validatedInput.success) {
+    return res.status(400).json({
+      error: "Datos de consulta inválidos. Describe brevemente la situación.",
+    });
+  }
+
+  const body = validatedInput.data;
+  const userPrompt = `Contexto: ${body.context}\nConsultando: ${body.activeParent || "Andrés/Viviana"}\nEdades y familia:\n${body.exactAgesSummary}\n\nSituación:\n"${body.situation}"`;
+
+  const geminiResult = await callGeminiStructuredJson({
+    systemInstruction: buildSystemPrompt(body.petsClinicalContext),
+    userPrompt,
+    schema: AdvisorGeminiOutputSchema,
+    temperature: 0.4,
+  });
+
+  if (!geminiResult.ok) {
+    return res.status(200).json(buildFallbackResponse(body));
+  }
+
+  return res.status(200).json({
+    ...geminiResult.data,
+    sourceMode: "gemini" as const,
+  });
 }

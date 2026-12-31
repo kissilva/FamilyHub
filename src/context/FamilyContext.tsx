@@ -9,7 +9,7 @@ import React, {
 import { INITIAL_FAMILY_STATE } from "@/data/initialData";
 import {
   loadOfflineFamilyState,
-  normalizeFamilyState,
+  mergeLocalAndCloudFamilyState,
   saveOfflineFamilyState,
   getPersistenceMode,
   type PersistenceMode,
@@ -50,7 +50,8 @@ export type CloudSyncStatus =
   | "unauthenticated"
   | "needs_family"
   | "synced"
-  | "syncing";
+  | "syncing"
+  | "sync_error";
 
 interface FamilyContextValue {
   state: FamilyState;
@@ -206,14 +207,16 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
     const remoteState = await pullCloudFamilyState(session.familyId);
     if (remoteState) {
       skipNextCloudPushRef.current = true;
-      const normalized = normalizeFamilyState(remoteState);
-      setState((prev) => ({
-        ...normalized,
-        activeParent:
-          session.displayName === "Andrés" || session.displayName === "Viviana"
-            ? session.displayName
-            : prev.activeParent,
-      }));
+      setState((prev) => {
+        const merged = mergeLocalAndCloudFamilyState(prev, remoteState);
+        return {
+          ...merged,
+          activeParent:
+            session.displayName === "Andrés" || session.displayName === "Viviana"
+              ? session.displayName
+              : prev.activeParent,
+        };
+      });
     }
     setCloudSyncStatus("synced");
   }, []);
@@ -258,10 +261,7 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
             ?.state_json;
           if (incoming) {
             skipNextCloudPushRef.current = true;
-            setState((prev) => ({
-              ...normalizeFamilyState(incoming),
-              activeParent: prev.activeParent,
-            }));
+            setState((prev) => mergeLocalAndCloudFamilyState(prev, incoming));
           }
         }
       )
@@ -284,10 +284,21 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
 
     if (pushTimeoutRef.current) clearTimeout(pushTimeoutRef.current);
     setCloudSyncStatus("syncing");
+    const stampedState: FamilyState = {
+      ...state,
+      syncMeta: {
+        revision: (state.syncMeta?.revision ?? 0) + 1,
+        updatedAt: new Date().toISOString(),
+      },
+    };
     pushTimeoutRef.current = setTimeout(() => {
-      pushCloudFamilyState(cloudSession.familyId!, cloudSession.userId, state)
-        .then(() => setCloudSyncStatus("synced"))
-        .catch(() => setCloudSyncStatus("synced"));
+      pushCloudFamilyState(
+        cloudSession.familyId!,
+        cloudSession.userId,
+        stampedState
+      )
+        .then((res) => setCloudSyncStatus(res.ok ? "synced" : "sync_error"))
+        .catch(() => setCloudSyncStatus("sync_error"));
     }, 650);
 
     return () => {
@@ -298,8 +309,19 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
   const forcePushToCloud = useCallback(async () => {
     if (!cloudSession?.familyId) return;
     setCloudSyncStatus("syncing");
-    await pushCloudFamilyState(cloudSession.familyId, cloudSession.userId, state);
-    setCloudSyncStatus("synced");
+    const stampedState: FamilyState = {
+      ...state,
+      syncMeta: {
+        revision: (state.syncMeta?.revision ?? 0) + 1,
+        updatedAt: new Date().toISOString(),
+      },
+    };
+    const res = await pushCloudFamilyState(
+      cloudSession.familyId,
+      cloudSession.userId,
+      stampedState
+    );
+    setCloudSyncStatus(res.ok ? "synced" : "sync_error");
   }, [cloudSession, state]);
 
   const setActiveParent = useCallback((parent: ParentAuthor) => {

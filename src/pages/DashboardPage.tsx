@@ -14,7 +14,6 @@ import {
   Home,
   ListChecks,
   Compass,
-  GraduationCap,
   Smartphone,
   Laptop,
 } from "lucide-react";
@@ -38,6 +37,11 @@ import {
   SectionHeader,
 } from "@/components/family";
 import { FinancialOsCard } from "@/components/FinancialOsCard";
+import {
+  buildCompassionateRecovery,
+  buildDeviceContinuityPlan,
+  detectJournalRecommendations,
+} from "@/lib/continuityEngine";
 
 type RoutineBlock = "Mañana" | "Día" | "Cierre";
 
@@ -104,6 +108,18 @@ export function DashboardPage() {
   }, [state.routines.dailyHabits, activeBlock]);
 
   const dailyDone = state.routines.dailyHabits.filter((h) => h.completed).length;
+
+  const continuityPlan = useMemo(
+    () => buildDeviceContinuityPlan(state, isIphone ? "iphone" : "mac"),
+    [state, isIphone]
+  );
+
+  const journalRecommendations = useMemo(
+    () => detectJournalRecommendations(state.journalEntries),
+    [state.journalEntries]
+  );
+
+  const recovery = useMemo(() => buildCompassionateRecovery(state), [state]);
 
   const saveSecondBaby = () => {
     if (!secondBaby) return;
@@ -181,94 +197,114 @@ export function DashboardPage() {
         </div>
       </section>
 
-      {/* 2. Modo Contextual Multi-Dispositivo (iPhone Acción vs Mac Estudio) */}
+      {/* 2. Continuidad Multi-Dispositivo (Bloques 5/10/15 min + Guardado para otro dispositivo) */}
       <Card
         className={
           isIphone
-            ? "bg-[#FDF1ED]/80 border-[#F0CFC5]"
-            : "bg-[#EAF1EE]/80 border-[#C7DBD3]"
+            ? "bg-[var(--surface-tint-peach)]/70 border-[var(--fh-peach)]"
+            : "bg-[var(--surface-tint-sage)]/80 border-[var(--fh-sage)]/60"
         }
       >
-        <CardContent className="space-y-3 py-4">
+        <CardContent className="space-y-3.5 py-4">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2">
               {isIphone ? (
-                <Smartphone className="w-4 h-4 text-[#B45339]" />
+                <Smartphone className="w-4 h-4 text-[var(--fh-coffee)]" />
               ) : (
-                <Laptop className="w-4 h-4 text-[#3F6258]" />
+                <Laptop className="w-4 h-4 text-[var(--brand-primary)]" />
               )}
-              <p className="font-display text-sm font-bold text-[#292524]">
-                {isIphone
-                  ? "Modo iPhone · Acción en Movimiento"
-                  : "Modo Mac · Estudio y Planeación"}
-              </p>
+              <div>
+                <p className="font-display text-sm font-bold text-[var(--text-primary)]">
+                  {isIphone
+                    ? "Continúa ahora en iPhone (Acción rápida)"
+                    : "Continúa ahora en Mac (Estudio y planeación)"}
+                </p>
+                <p className="text-[11px] text-[var(--text-secondary)]">
+                  {recovery.gentleMessage}
+                </p>
+              </div>
             </div>
             <button
               type="button"
               onClick={toggleDeviceMode}
-              className="min-h-9 px-3 rounded-xl bg-white border border-[#E6DFD3] text-xs font-semibold text-[#57534E]"
+              className="min-h-10 px-3 rounded-xl bg-white border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-secondary)]"
             >
-              Cambiar a {isIphone ? "Mac" : "iPhone"}
+              Cambiar a {continuityPlan.otherDeviceLabel}
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {isIphone ? (
-              <>
-                <Link
-                  to="/rutinas?tab=protocolos"
-                  className="min-h-11 rounded-xl bg-white border border-[#E6DFD3] px-3 py-2 text-xs font-semibold text-[#B91C1C] flex items-center justify-center text-center"
-                >
-                  SOS 15s + Batallas
-                </Link>
-                <Link
-                  to="/plan?tab=habilidades"
-                  className="min-h-11 rounded-xl bg-white border border-[#E6DFD3] px-3 py-2 text-xs font-semibold text-[#292524] flex items-center justify-center text-center"
-                >
-                  Juego 5–10m hoy
-                </Link>
-                <Link
-                  to="/plan?tab=ruta_hijos"
-                  className="min-h-11 rounded-xl bg-white border border-[#E6DFD3] px-3 py-2 text-xs font-semibold text-[#292524] flex items-center justify-center text-center"
-                >
-                  Canciones / Podcasts
-                </Link>
-                <Link
-                  to="/academia"
-                  className="min-h-11 rounded-xl bg-white border border-[#E6DFD3] px-3 py-2 text-xs font-semibold text-[#3F6258] flex items-center justify-center text-center"
-                >
-                  Academia + Simulador
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link
-                  to="/academia"
-                  className="min-h-11 rounded-xl bg-white border border-[#E6DFD3] px-3 py-2 text-xs font-semibold text-[#3F6258] flex items-center justify-center gap-1 text-center"
-                >
-                  <GraduationCap className="w-3.5 h-3.5" /> Academia 24–36m
-                </Link>
-                <Link
-                  to="/manual"
-                  className="min-h-11 rounded-xl bg-white border border-[#E6DFD3] px-3 py-2 text-xs font-semibold text-[#292524] flex items-center justify-center text-center"
-                >
-                  Manual Markdown
-                </Link>
-                <Link
-                  to="/rutinas"
-                  className="min-h-11 rounded-xl bg-white border border-[#E6DFD3] px-3 py-2 text-xs font-semibold text-[#292524] flex items-center justify-center text-center"
-                >
-                  Diseño de Rutinas
-                </Link>
-                <Link
-                  to="/revision"
-                  className="min-h-11 rounded-xl bg-white border border-[#E6DFD3] px-3 py-2 text-xs font-semibold text-[#292524] flex items-center justify-center text-center"
-                >
-                  Revisión Trimestral
-                </Link>
-              </>
-            )}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {continuityPlan.continueNow.map((item) => (
+              <Link
+                key={item.id}
+                to={item.route}
+                className="min-h-16 rounded-2xl bg-white border border-[var(--border-subtle)] p-3 flex flex-col justify-between gap-1.5 hover:border-[var(--brand-primary)]/50 transition"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <Badge variant="amber" className="font-clinical">
+                    {item.durationMin} min
+                  </Badge>
+                  <span className="text-[10px] font-semibold text-[var(--brand-primary)]">
+                    {item.tag}
+                  </span>
+                </div>
+                <div>
+                  <p className="font-display text-xs font-bold text-[var(--text-primary)] leading-snug">
+                    {item.title}
+                  </p>
+                  <p className="text-[11px] text-[var(--text-secondary)] line-clamp-2 mt-0.5">
+                    {item.subtitle}
+                  </p>
+                </div>
+              </Link>
+            ))}
           </div>
+
+          <div className="pt-1 border-t border-[var(--border-subtle)]/70 space-y-2">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--fh-coffee)]">
+              Guardado para {continuityPlan.otherDeviceLabel}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {continuityPlan.savedForOtherDevice.map((saved) => (
+                <Link
+                  key={saved.id}
+                  to={saved.route}
+                  className="min-h-11 rounded-xl bg-white/75 border border-[var(--border-subtle)] px-3 py-2 flex items-center justify-between gap-2 text-xs hover:bg-white transition"
+                >
+                  <span className="font-semibold text-[var(--text-primary)] truncate">
+                    {saved.durationMin}m · {saved.title}
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 text-[var(--fh-coffee)] shrink-0" />
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {journalRecommendations.length > 0 && (
+            <div className="pt-1 border-t border-[var(--border-subtle)]/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="text-[var(--text-secondary)]">
+                <strong className="text-[var(--text-primary)]">
+                  Patrón de Bitácora:
+                </strong>{" "}
+                {journalRecommendations[0].patternLabel}
+              </span>
+              <div className="flex items-center gap-2">
+                <Link
+                  to={journalRecommendations[0].routeSos}
+                  className="font-semibold text-[var(--status-danger)] hover:underline"
+                >
+                  SOS: {journalRecommendations[0].sosTitle}
+                </Link>
+                <span className="text-[var(--text-muted)]">·</span>
+                <Link
+                  to={journalRecommendations[0].routeAcademy}
+                  className="font-semibold text-[var(--brand-primary)] hover:underline"
+                >
+                  Academia
+                </Link>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 

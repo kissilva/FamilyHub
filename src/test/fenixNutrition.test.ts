@@ -92,34 +92,59 @@ describe("contrato del resumen de nutrición de Fénix", () => {
   });
 
   it("devuelve un fallback explícito sin consultar Fénix si falta configuración", async () => {
+    vi.stubEnv("SUPABASE_URL", "https://hgzsqufpxoreazwwppjq.supabase.co");
+    vi.stubEnv("SUPABASE_ANON_KEY", "test-anon-key");
     vi.stubEnv("FENIX_API_BASE_URL", "");
     vi.stubEnv("FENIX_NUTRITION_TOKEN", "");
-    const fetchMock = vi.fn();
+    const fetchMock = vi.fn().mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ id: "user-fenix-1" }),
+    });
     vi.stubGlobal("fetch", fetchMock);
     const { response, result } = createResponse();
 
-    await fenixNutritionHandler({ method: "GET" }, response);
+    await fenixNutritionHandler(
+      {
+        method: "GET",
+        headers: { authorization: "Bearer valid-test-supabase-token-123456" },
+      },
+      response
+    );
 
     expect(result()).toMatchObject({
       statusCode: 200,
       body: { configured: false, data: null },
     });
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(1); // Solo verificación auth Supabase
   });
 
   it("envía el token solo al servidor Fénix y valida la respuesta", async () => {
+    vi.stubEnv("SUPABASE_URL", "https://hgzsqufpxoreazwwppjq.supabase.co");
+    vi.stubEnv("SUPABASE_ANON_KEY", "test-anon-key");
     vi.stubEnv("FENIX_API_BASE_URL", "https://fenix.example/");
     vi.stubEnv("FENIX_NUTRITION_TOKEN", "server-only-test-token");
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => validSummary,
-    });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ id: "user-fenix-2" }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => validSummary,
+      });
     vi.stubGlobal("fetch", fetchMock);
     const { response, result } = createResponse();
 
-    await fenixNutritionHandler({ method: "GET" }, response);
+    await fenixNutritionHandler(
+      {
+        method: "GET",
+        headers: { authorization: "Bearer valid-test-supabase-token-123456" },
+      },
+      response
+    );
 
-    const [requestedUrl, requestInit] = fetchMock.mock.calls[0] as [
+    const [requestedUrl, requestInit] = fetchMock.mock.calls[1] as [
       URL | string,
       RequestInit,
     ];
@@ -141,18 +166,32 @@ describe("contrato del resumen de nutrición de Fénix", () => {
   });
 
   it("rechaza métodos distintos de GET y respuestas upstream mal formadas", async () => {
+    vi.stubEnv("SUPABASE_URL", "https://hgzsqufpxoreazwwppjq.supabase.co");
+    vi.stubEnv("SUPABASE_ANON_KEY", "test-anon-key");
     vi.stubEnv("FENIX_API_BASE_URL", "https://fenix.example");
     vi.stubEnv("FENIX_NUTRITION_TOKEN", "server-only-test-token");
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({ ...validSummary, dailyTargets: {} }),
-    });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ id: "user-fenix-3" }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ ...validSummary, dailyTargets: {} }),
+      });
     vi.stubGlobal("fetch", fetchMock);
     const methodResponse = createResponse();
     const invalidResponse = createResponse();
 
     await fenixNutritionHandler({ method: "POST" }, methodResponse.response);
-    await fenixNutritionHandler({ method: "GET" }, invalidResponse.response);
+    await fenixNutritionHandler(
+      {
+        method: "GET",
+        headers: { authorization: "Bearer valid-test-supabase-token-123456" },
+      },
+      invalidResponse.response
+    );
 
     expect(methodResponse.result().statusCode).toBe(405);
     expect(invalidResponse.result()).toMatchObject({

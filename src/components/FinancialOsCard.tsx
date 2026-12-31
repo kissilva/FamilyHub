@@ -8,6 +8,7 @@ import {
 } from "@/lib/financialOsContract";
 import { FamilyCard } from "@/components/family";
 import { FamilyIcon } from "@/components/icons/FamilyIcons";
+import { getApiAuthHeaders } from "@/lib/authHeaders";
 
 type BridgeState =
   | { status: "loading" }
@@ -21,7 +22,11 @@ export function FinancialOsCard() {
   const loadSummary = async () => {
     setBridge({ status: "loading" });
     try {
-      const res = await fetch("/api/financial-os", { cache: "no-store" });
+      const authHeaders = await getApiAuthHeaders();
+      const res = await fetch("/api/financial-os", {
+        cache: "no-store",
+        headers: { Accept: "application/json", ...authHeaders },
+      });
       if (!res.ok) {
         setBridge({
           status: "unavailable",

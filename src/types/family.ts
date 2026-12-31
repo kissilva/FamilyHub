@@ -507,6 +507,11 @@ export interface AcademyProgressState {
   habitTrackerDates: Record<string, string[]>; // habitId -> YYYY-MM-DD[]
 }
 
+export interface FamilySyncMeta {
+  revision: number;
+  updatedAt: string; // ISO datetime
+}
+
 export interface FamilyState {
   familyName: string;
   parents: ["Andrés", "Viviana"];
@@ -525,4 +530,5 @@ export interface FamilyState {
   emergencyContacts?: EmergencyContact[];
   homeOps?: HomeOpsState;
   academyProgress?: AcademyProgressState;
+  syncMeta?: FamilySyncMeta;
 }

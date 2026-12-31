@@ -17,6 +17,8 @@ import {
   Scale,
 } from "lucide-react";
 import { useFamily } from "@/context/FamilyContext";
+import { getSosProtocolCanonicalLinks } from "@/data/canonicalRegistry";
+import { SOS_OPERATIONAL_DEPTH } from "@/data/operationalDepth";
 import {
   DAILY_AFFIRMATIONS,
   INTERNAL_EMOTIONAL_MAP_REFLECTION,
@@ -671,34 +673,74 @@ export function RoutinesPage() {
                     Sin protocolos que coincidan con “{sosQuery}”. Prueba con otra palabra o selecciona “Todos”.
                   </p>
                 ) : (
-                  filteredSosProtocols.map((protocol) => (
-                    <details
-                      key={protocol.id}
-                      className="rounded-2xl border border-[#E7E2DA] bg-white p-4"
-                    >
-                      <summary className="min-h-11 cursor-pointer text-sm font-semibold">
-                        {protocol.title}
-                      </summary>
-                      <div className="mt-2 space-y-2 text-xs leading-relaxed text-[#36423B]">
-                        <p><strong>Disparador:</strong> {protocol.trigger}</p>
-                        <p>
-                          <strong>Acción inmediata:</strong>{" "}
-                          {protocol.immediatePhysicalAction}
-                        </p>
-                        <p className="rounded-xl bg-[#EAF2EF] p-2.5 text-[#1F2A24]">
-                          <strong>Guion exacto:</strong> {protocol.exactScript}
-                        </p>
-                        <p><strong>Plan B:</strong> {protocol.planB}</p>
-                        <p>
-                          <strong>Prevención:</strong>{" "}
-                          {protocol.preventionForTomorrow}
-                        </p>
-                        <p className="text-[10px] text-[#536058]">
-                          Fuente: {protocol.source}
-                        </p>
-                      </div>
-                    </details>
-                  ))
+                  filteredSosProtocols.map((protocol) => {
+                    const canonical = getSosProtocolCanonicalLinks(protocol.id);
+                    const depth = SOS_OPERATIONAL_DEPTH[protocol.id];
+                    return (
+                      <details
+                        key={protocol.id}
+                        className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4"
+                      >
+                        <summary className="min-h-11 cursor-pointer text-sm font-semibold">
+                          {protocol.title}
+                        </summary>
+                        <div className="mt-2 space-y-2 text-xs leading-relaxed text-[var(--text-primary)]">
+                          <p><strong>Disparador:</strong> {protocol.trigger}</p>
+                          <p>
+                            <strong>Acción inmediata:</strong>{" "}
+                            {protocol.immediatePhysicalAction}
+                          </p>
+                          <p className="rounded-xl bg-[var(--surface-tint-sage)] p-2.5 text-[var(--text-primary)]">
+                            <strong>Guion exacto (15s):</strong> {protocol.exactScript}
+                          </p>
+                          {depth && (
+                            <>
+                              <p className="rounded-xl bg-[var(--status-danger-soft)] p-2.5 text-[var(--status-danger)]">
+                                <strong>Qué NO decir/hacer:</strong> {depth.whatNotToSayOrDo}
+                              </p>
+                              <p>
+                                <strong>Paso de regulación:</strong> {depth.regulationStep}
+                              </p>
+                              <p className="rounded-xl bg-[var(--surface-soft)] p-2.5">
+                                <strong>Cierre reparador:</strong> {depth.reparativeClosing}
+                              </p>
+                            </>
+                          )}
+                          <p><strong>Plan B:</strong> {protocol.planB}</p>
+                          <p>
+                            <strong>Prevención:</strong>{" "}
+                            {protocol.preventionForTomorrow}
+                          </p>
+                          {canonical && (
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                              {canonical.module && (
+                                <Link
+                                  to="/academia"
+                                  className="inline-flex items-center rounded-full bg-[var(--surface-tint-sage)] px-2.5 py-1 text-[11px] font-semibold text-[var(--brand-primary)] hover:underline"
+                                >
+                                  Práctica Academia: {canonical.module.title}
+                                </Link>
+                              )}
+                              <Link
+                                to="/manual"
+                                className="inline-flex items-center rounded-full bg-[var(--surface-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--fh-coffee)] hover:underline"
+                              >
+                                Referencia Manual ({canonical.link.manualSectionSlug})
+                              </Link>
+                              {canonical.resource && (
+                                <span className="inline-flex items-center rounded-full border border-[var(--border-subtle)] px-2.5 py-1 text-[10px] text-[var(--text-secondary)]">
+                                  Respaldo: {canonical.resource.title}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                          <p className="text-[10px] text-[var(--text-secondary)]">
+                            Fuente: {protocol.source}
+                          </p>
+                        </div>
+                      </details>
+                    );
+                  })
                 )}
               </div>
             )}

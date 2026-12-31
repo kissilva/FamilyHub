@@ -13,6 +13,7 @@ import type { EmergencyContact } from "@/types/family";
 import { Drawer } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { CANINE_CPR_PROTOCOL } from "@/data/curatedResources";
+import { CARE_RED_FLAGS } from "@/data/operationalDepth";
 
 const COLOMBIA_LINES = [
   { label: "Emergencias", number: "123" },
@@ -204,6 +205,26 @@ export function EmergencyDrawer({
           <strong className="text-[var(--text-primary)]">Aviso:</strong>{" "}
           Registro familiar y líneas directas. No sustituye valoración pediátrica, médica ni veterinaria. Las fichas paso a paso de RCP/atragantamiento permanecen bloqueadas hasta validación presencial con pediatra/veterinario.
         </div>
+
+        <details className="rounded-2xl bg-[var(--status-danger-soft)] border border-[#FECACA] p-3.5">
+          <summary className="min-h-11 cursor-pointer text-xs font-bold text-[var(--status-danger)] flex items-center justify-between">
+            <span>Señales de Alerta Roja (Cuándo llamar al 123 / Vet 24h)</span>
+          </summary>
+          <div className="mt-2.5 space-y-3 text-xs text-[var(--text-primary)]">
+            {CARE_RED_FLAGS.map((group) => (
+              <div key={group.id} className="space-y-1">
+                <p className="font-bold text-[var(--status-danger)]">
+                  {group.title} — {group.callTarget}
+                </p>
+                <ul className="list-disc pl-4 space-y-1">
+                  {group.signals.map((sig) => (
+                    <li key={sig}>{sig}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </details>
 
         <details className="rounded-2xl bg-[var(--status-danger-soft)] border border-[#FECACA] p-3.5">
           <summary className="min-h-11 cursor-pointer text-xs font-bold text-[var(--status-danger)] flex items-center justify-between">

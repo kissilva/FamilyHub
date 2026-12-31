@@ -1,19 +1,32 @@
 import { parseFenixNutritionSummary } from "../src/lib/fenixNutritionContract.js";
+import {
+  applySecurityHeaders,
+  checkRateLimit,
+  verifySupabaseAuth,
+  type ApiRequest,
+  type ApiResponse,
+} from "./_lib/security.js";
 
-interface VercelRequest {
-  method?: string;
-}
+const FENIX_RATE_LIMIT = { limit: 30, windowMs: 60_000 };
 
-interface VercelResponse {
-  status: (code: number) => VercelResponse;
-  json: (data: unknown) => void;
-  setHeader?: (name: string, value: string) => void;
-}
+export default async function handler(req: ApiRequest, res: ApiResponse) {
+  applySecurityHeaders(res);
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader?.("Cache-Control", "no-store");
   if (req.method !== "GET") {
     return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  const auth = await verifySupabaseAuth(req);
+  if (!auth.ok) {
+    return res.status(auth.status).json({ error: auth.error });
+  }
+
+  const rate = checkRateLimit(`fenix:${auth.userId}`, FENIX_RATE_LIMIT);
+  if (!rate.allowed) {
+    res.setHeader?.("Retry-After", String(rate.retryAfterSeconds));
+    return res.status(429).json({
+      error: "Demasiadas consultas seguidas. Espera unos segundos.",
+    });
   }
 
   const baseUrl = process.env.FENIX_API_BASE_URL?.trim();

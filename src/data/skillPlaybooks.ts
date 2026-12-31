@@ -34,6 +34,24 @@ export interface PurposefulPlayItem {
   source: string;
 }
 
+export function getPlayMicroTasks(item: PurposefulPlayItem): [string, string, string] {
+  const firstMaterial = item.materialsAtHome[0] ?? "materiales seguros de casa";
+  const coreAction = item.howToPlay[0] ?? item.skillDeveloped;
+  return [
+    `Preparar en 1 min: ${firstMaterial} en zona segura sin pantallas.`,
+    `Practicar ${item.durationMin} min: ${coreAction}`,
+    `Cerrar con autonomía: guardar juntos y nombrar 1 logro (${item.skillDeveloped}).`,
+  ];
+}
+
+export function getSkillMicroTasks(plan: PracticalSkillPlan): [string, string, string] {
+  return [
+    `Observar señal de preparación: ${plan.readinessCues[0] ?? plan.ageWindow}`,
+    `Micro-práctica de 5 min: ${plan.dailyPractice5Min}`,
+    `Evitar hoy: ${plan.commonMistakeToAvoid}`,
+  ];
+}
+
 export function getPlayReadinessCues(item: PurposefulPlayItem): string[] {
   if (item.readinessCues && item.readinessCues.length > 0) {
     return item.readinessCues;
