@@ -827,8 +827,8 @@ No buscamos hijos obedientes por miedo ni perfectos: buscamos personas con crite
       updatedAt: "2026-12-09T10:00:00.000Z",
       updatedBy: "Ambos",
       contentMarkdown: `### Política evolutiva por madurez (no solo por edad)
-- **Primeros años (Mariana y Segundo Bebé):** Poca o ninguna exposición recreativa a pantallas, excepto videollamadas breves con familia cercana acompañados de un adulto.
-- **Introducción gradual:** Acompañamiento activo, contenido lento/educativo y autonomía progresiva conforme desarrollen criterio frente a redes sociales, publicidad y comparación social.
+- **Menores de 2 años:** 0 pantallas recreativas (OMS 2019); la AAP admite únicamente videollamadas breves en vivo con familia cercana acompañados de un adulto.
+- **De 2 a 4/5 años (cuando se decida introducir):** Máximo 1 hora al día y *cuanto menos mejor* (OMS 2019 / AAP), siempre contenido lento/educativo co-visualizado con un adulto.
 - **Zonas libres de pantallas:** Comedor, habitaciones, 1 hora antes de dormir y nunca como regulador emocional.
 
 ### Distinguir los 4 usos de la tecnología
@@ -1007,7 +1007,7 @@ No buscamos hijos obedientes por miedo ni perfectos: buscamos personas con crite
         {
           id: "qr-m1",
           pillar: "mascotas",
-          prompt: "Calidad de vida y control de dolor senior de Mara (13 años).",
+          prompt: "Calidad de vida y control de dolor senior de Mara.",
           completed: true,
           score: 4,
           note: "Buen apetito y movilidad; programar chequeo geriátrico semestral.",

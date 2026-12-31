@@ -38,7 +38,51 @@ FILOSOFÍA:
 }${clinicalBlock}`;
 }
 
+const EMERGENCY_SIGNAL_REGEX =
+  /\b(fiebre|convulsi[oó]n|sangr|no respira|ahog|atragant|golpe en la cabeza|veneno|intoxic|incons|desmay|suicid|autolesi|quemadur|urgencia)/i;
+
 function buildFallbackResponse(body: AdvisorRequestBody) {
+  if (EMERGENCY_SIGNAL_REGEX.test(body.situation)) {
+    return {
+      stageDiagnosis: {
+        summary:
+          "AVISO DE SEGURIDAD (Modo sin conexión): Detectamos palabras que pueden corresponder a una urgencia médica, emocional o veterinaria. Esta aplicación no evalúa emergencias.",
+        exactAgeContext: body.exactAgesSummary,
+      },
+      evidence: {
+        facts: [
+          "Ante signos de alarma físicos, toxicológicos o crisis agudas, la atención profesional presencial o por línea de emergencias tiene prioridad absoluta sobre cualquier guía digital.",
+        ],
+        mythsToAvoid: [
+          "Esperar a que una app confirme si un síntoma agudo requiere urgencias.",
+        ],
+        sources: ["Línea 123 Colombia", "Orientación general de seguridad"],
+      },
+      actionPlan: {
+        whatToDo: [
+          "Si es una emergencia infantil o de adulto: llama al 123 o acude a urgencias de tu EPS.",
+          "Si es una emergencia con Mara, Arya o Micaela: llama de inmediato a tu veterinaria 24h.",
+          "Si hay crisis emocional aguda en Colombia: línea 106.",
+        ],
+        exactScript:
+          "«Primero nos aseguramos de que estés a salvo. Voy a llamar ahora mismo al médico / 123.»",
+        whatToAvoid: [
+          "Automedicar, administrar carbón activado, inducir el vómito o retrasar urgencias por buscar respuestas en línea.",
+        ],
+      },
+      parentalSelfCheck: [
+        "¿Ya llamé a la línea 123, pediatra o clínica veterinaria 24h?",
+      ],
+      redFlags: {
+        specialist: "Profesional de salud",
+        signals: [
+          "Dificultad para respirar, decaimiento extremo, sangrado activo, convulsión o pérdida de conciencia.",
+        ],
+      },
+      sourceMode: "fallback",
+    };
+  }
+
   if (body.context === "Mascotas") {
     return {
       stageDiagnosis: {

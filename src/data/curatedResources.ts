@@ -214,11 +214,11 @@ export const EMOTIONAL_REGULATION_CHANNELS: MediaResourceItem[] = [
 ];
 
 export const SCREEN_WHITELIST: MediaResourceItem[] = [
-  { id: "wl-1", name: "Aprende Peque", category: "whitelist", note: "Avalado por fonoaudióloga; ritmo lento y articulación clara.", source: "Curaduría pantallas bajo estímulo" },
-  { id: "wl-2", name: "Homeschool Pop", category: "whitelist", note: "Inglés educativo sin cortes hiperactivos (supervisado <6 años).", source: "@soybrunotondolo / @lacocinadeadel" },
-  { id: "wl-3", name: "Super Simple Songs", category: "whitelist", note: "Canciones claras con vocabulario cotidiano en inglés.", source: "Curaduría pantallas bajo estímulo" },
-  { id: "wl-4", name: "Bluey", category: "whitelist", note: "Juego simbólico, empatía familiar y modelos parentales positivos (2+ años).", source: "Curaduría pantallas bajo estímulo" },
-  { id: "wl-5", name: "Miss Vale", category: "whitelist", note: "Estimulación de lenguaje en español con pausas para responder.", source: "Curaduría pantallas bajo estímulo" },
+  { id: "wl-1", name: "Aprende Peque", category: "whitelist", note: "Referencia futura (2+ años · máx. 1 h/día OMS/AAP, cuanto menos mejor, co-visualizado). Ritmo lento y articulación clara.", source: "OMS 2019 / AAP · Divulgación fonoaudiología" },
+  { id: "wl-2", name: "Homeschool Pop", category: "whitelist", note: "Referencia futura (2+ años · co-visualizado). Inglés educativo sin cortes hiperactivos.", source: "OMS 2019 / AAP · Divulgación (@soybrunotondolo / @lacocinadeadel)" },
+  { id: "wl-3", name: "Super Simple Songs", category: "whitelist", note: "Referencia futura (2+ años · co-visualizado; antes de 2 años usar solo audio). Vocabulario cotidiano en inglés.", source: "OMS 2019 / AAP" },
+  { id: "wl-4", name: "Bluey", category: "whitelist", note: "Referencia futura (2+ años · co-visualizado). Juego simbólico, empatía familiar y modelos parentales positivos.", source: "OMS 2019 / AAP" },
+  { id: "wl-5", name: "Miss Vale", category: "whitelist", note: "Referencia futura (2+ años · co-visualizado). Estimulación de lenguaje en español con pausas para responder.", source: "OMS 2019 / AAP" },
 ];
 
 export const SCREEN_ALERT_LIST: MediaResourceItem[] = [
@@ -245,23 +245,40 @@ export const NETFLIX_LANGUAGE_SHOWS: string[] = [
 // ============================================================================
 
 export const CANINE_CPR_PROTOCOL: CanineCprStep[] = [
-  { step: 1, title: "Confirmar cuándo aplicar RCP", detail: "Solo si el perro está inconsciente, NO respira y NO tiene pulso/latido cardíaco. Si respira o responde, NO comprimas." },
-  { step: 2, title: "Verificar conciencia y vía aérea", detail: "Llámale y toca su hombro; abre la boca con cuidado, saca la lengua hacia adelante y revisa si hay un objeto visible obstruyendo." },
-  { step: 3, title: "Comprobar respiración y latido (máx. 10 s)", detail: "Observa si sube el pecho y palpa detrás del codo izquierdo (latido) o cara interna del muslo (pulso femoral)." },
-  { step: 4, title: "Recostar sobre el lado derecho", detail: "Colócalo en superficie firme acostado sobre su costado derecho (corazón hacia arriba) con cuello extendido en línea recta." },
-  { step: 5, title: "30 compresiones torácicas firmes", detail: "En perros medianos/grandes (Mara 26 kg / Arya 12–15 kg): manos entrelazadas sobre la parte más ancha del tórax, hundir 1/3–1/2 del pecho a ritmo de 100–120/min." },
-  { step: 6, title: "2 respiraciones de rescate boca-hocico", detail: "Cierra suavemente su hocico con tus manos, sella tus labios sobre su nariz y sopla 2 veces (~1 s cada una) viendo elevarse el pecho." },
-  { step: 7, title: "Mantener ciclos y trasladar a urgencias 24h", detail: "Continúa ciclos 30:2 reevaluando cada 2 minutos mientras otra persona llama o conduce a veterinaria 24h (interrumpir solo si recupera respiración/pulso o indica el veterinario)." },
+  {
+    step: 1,
+    title: "Proteger tu seguridad primero",
+    detail:
+      "Aléjate de peligros (vía, objetos) y acércate con calma: un perro o gato con dolor agudo o susto puede morder por reflejo.",
+  },
+  {
+    step: 2,
+    title: "Llamar en altavoz a veterinaria 24h",
+    detail:
+      "Marca de inmediato a tu clínica veterinaria 24h antes de aplicar maniobras caseras. Describe especie (Mara/Arya caninas o Micaela felina), peso y síntomas.",
+  },
+  {
+    step: 3,
+    title: "No automedicar ni inducir el vómito",
+    detail:
+      "Nunca administres medicamentos humanos, remedios caseros ni carbón activado, ni induzcas el vómito sin instrucción veterinaria directa (ASPCA Animal Poison Control).",
+  },
+  {
+    step: 4,
+    title: "Traslado estable y datos clínicos",
+    detail:
+      "Traslada al animal en superficie firme y abrigada (transportín para Micaela; soporte suave sin presionar caderas/cola en Mara) llevando empaques o fotos si hubo posible ingestión. Nota: maniobras de RCP quedan bloqueadas hasta validación con tu veterinario o curso certificado RECOVER BLS.",
+  },
 ];
 
 export const PET_TRAVEL_EMERGENCY_KIT: PetTravelKitItem[] = [
-  { id: "kit-1", label: "Carbón activado veterinario", purpose: "Primer auxilio ante ingestión accidental (solo bajo guía telefónica veterinaria)." },
+  { id: "kit-1", label: "Tarjeta de alerta toxicológica (NO automedicar)", purpose: "Recordatorio: no dar carbón activado ni inducir vómito en casa; llevar empaque del producto a veterinaria 24h (ASPCA)." },
   { id: "kit-2", label: "Guantes desechables (2–3 pares)", purpose: "Higiene al revisar heridas, boca o vómitos." },
   { id: "kit-3", label: "Gasas estériles y venda cohesiva", purpose: "Controlar sangrados en almohadillas o cortes." },
   { id: "kit-4", label: "Suero fisiológico (ampollas)", purpose: "Lavado seguro de ojos o heridas superficiales." },
-  { id: "kit-5", label: "Antiséptico apto (clorhexidina diluida)", purpose: "Desinfección sin alcohol ni irritantes." },
+  { id: "kit-5", label: "Antiséptico veterinario aprobado (confirmar con vet)", purpose: "Confirmar concentración segura con tu veterinario antes de usar." },
   { id: "kit-6", label: "Pinzas de punta roma + tijera pequeña", purpose: "Retirar espinas o cortar pelo alrededor de heridas." },
-  { id: "kit-7", label: "Jeringa sin aguja (5–10 ml)", purpose: "Hidratación oral o lavado con suero." },
+  { id: "kit-7", label: "Jeringa sin aguja (5–10 ml)", purpose: "Lavado externo con suero o hidratación solo si el animal está alerta." },
   { id: "kit-8", label: "Termómetro digital + lubricante", purpose: "Referencia rápida si hay golpe de calor o fiebre." },
   { id: "kit-9", label: "Manta térmica / toalla + agua plegable", purpose: "Estabilizar temperatura y evitar deshidratación." },
   { id: "kit-10", label: "Copia de vacunas, alergias y teléfono Vet 24h", purpose: "Datos clínicos clave de Mara, Arya y Micaela siempre a mano." },
@@ -308,31 +325,31 @@ export const PARENTAL_CALM_MICRO_TOOLS: string[] = [
 export const NATURAL_CLEANING_RECIPES: NaturalCleaningRecipe[] = [
   {
     id: "nc-1",
-    title: "Desengrasante y baño sin tóxicos",
-    ingredients: "Vinagre blanco + bicarbonato de sodio + agua tibia",
-    useCase: "Lavamanos, ducha, grifería y cocina (enjuagar bien).",
-    safetyNote: "Seguro para hogar con bebé y 3 mascotas; nunca mezclar con cloro/hipoclorito.",
+    title: "Limpieza diaria segura (bebé y mascotas)",
+    ingredients: "Agua tibia + unas gotas de jabón neutro biodegradable sin fragancia + paño de microfibra",
+    useCase: "Mesones, pisos, juguetes lavables y zonas de juego de Mariana.",
+    safetyNote: "Seguro para Mariana, Mara, Arya y Micaela. Enjuagar y secar bien para evitar resbalones de Mara.",
   },
   {
     id: "nc-2",
-    title: "Limpiador multiusos cítrico (7 días)",
-    ingredients: "Cáscaras de naranja/limón maceradas 7 días en vinagre blanco (diluir 1:1 con agua)",
-    useCase: "Mesones, pisos lavables y control suave de olores de mascotas.",
-    safetyNote: "Evitar en mármol/piedra natural; ventilar bien por la sensibilidad olfativa de Micaela.",
+    title: "Bicarbonato solo (sin mezclar con vinagre)",
+    ingredients: "Bicarbonato de sodio con un poco de agua en pasta suave (uso individual)",
+    useCase: "Abrasivo suave para ollas, lavaplatos o manchas puntuales (no mezclar con vinagre porque se neutralizan).",
+    safetyNote: "Enjuagar completamente; si se usa en tapetes para olores, aspirar por completo antes de que Mara o Mariana se acuesten.",
   },
   {
     id: "nc-3",
-    title: "Aromatizante natural de olla",
-    ingredients: "Agua + rodajas de naranja/limón + 1 astilla de canela a fuego bajo",
-    useCase: "Renovar el olor del hogar sin aerosoles ni difusores sintéticos.",
-    safetyNote: "No usar aceites esenciales concentrados cerca de gatos (Micaela).",
+    title: "Alerta de seguridad felina (Micaela)",
+    ingredients: "Evitar aceites esenciales, cítricos (limoneno), canela, pino y fenoles en pisos o difusores",
+    useCase: "Protección hepática y respiratoria de Micaela (los gatos absorben y lamen residuos de sus patas).",
+    safetyNote: "Fuente: ASPCA Animal Poison Control / Pet Poison Helpline. Priorizar ventilación cruzada de 10 min en lugar de aromatizantes.",
   },
   {
     id: "nc-4",
-    title: "Control diario de olores y polvo",
-    ingredients: "Ventilación cruzada 10 min + paño microfibra húmedo + bicarbonato en tapetes",
-    useCase: "Reducir polvo y pelo animal sin levantar alérgenos.",
-    safetyNote: "Aspirar bicarbonato antes de que Mara o Mariana se acuesten sobre el tapete.",
+    title: "Desinfección sanitaria real (cuando aplica)",
+    ingredients: "Desinfectante comercial aprobado según etiqueta (nunca mezclar productos entre sí)",
+    useCase: "Baños o limpieza de accidentes biológicos (el vinagre doméstico no desinfecta bacterias ni hongos).",
+    safetyNote: "Aplicar con niños y mascotas fuera de la habitación, respetar tiempo de contacto, enjuagar/secar y ventilar bien.",
   },
 ];
 
@@ -340,8 +357,8 @@ export const INITIAL_HOME_OPS_STATE: HomeOpsState = {
   chores: [
     { id: "chore-1", area: "Cocina", title: "Lavar loza y despejar mesón", frequencyDays: 1, lastDoneDate: "2026-12-20", assignedTo: "Ambos" },
     { id: "chore-2", area: "Mascotas", title: "Limpiar arenero de Micaela y revisar agua", frequencyDays: 1, lastDoneDate: "2026-12-20", assignedTo: "Andrés" },
-    { id: "chore-3", area: "Sala / Pisos", title: "Aspirar pelo y pasar trapero seguro", frequencyDays: 3, lastDoneDate: "2026-12-18", assignedTo: "Ambos" },
-    { id: "chore-4", area: "Baño", title: "Limpieza natural (vinagre + bicarbonato) y orden infantil", frequencyDays: 7, lastDoneDate: "2026-12-15", assignedTo: "Viviana" },
+    { id: "chore-3", area: "Sala / Pisos", title: "Aspirar pelo y pasar trapero seguro (jabón neutro)", frequencyDays: 3, lastDoneDate: "2026-12-18", assignedTo: "Ambos" },
+    { id: "chore-4", area: "Baño", title: "Limpieza segura de baño y orden infantil", frequencyDays: 7, lastDoneDate: "2026-12-15", assignedTo: "Viviana" },
     { id: "chore-5", area: "Habitaciones", title: "Cambio de sábanas y ventilación profunda", frequencyDays: 7, lastDoneDate: "2026-12-14", assignedTo: "Ambos" },
     { id: "chore-6", area: "Juguetes / Bebé", title: "Rotar juguetes y revisar pañalera (Mom Bag)", frequencyDays: 14, lastDoneDate: "2026-12-10", assignedTo: "Ambos" },
   ],
@@ -354,7 +371,7 @@ export const INITIAL_HOME_OPS_STATE: HomeOpsState = {
     { id: "shop-1", category: "Mercado", name: "Fruta de temporada y verduras frescas", bought: false, addedBy: "Viviana" },
     { id: "shop-2", category: "Bebé", name: "Pañales y toallitas sin fragancia", bought: false, addedBy: "Andrés" },
     { id: "shop-3", category: "Mascotas", name: "Alimento / soporte renal Micaela y premios Arya", bought: false, addedBy: "Andrés" },
-    { id: "shop-4", category: "Aseo natural", name: "Vinagre blanco y bicarbonato de sodio", bought: false, addedBy: "Viviana" },
+    { id: "shop-4", category: "Aseo natural", name: "Jabón neutro biodegradable sin fragancia", bought: false, addedBy: "Viviana" },
   ],
   petTravelKitChecks: {},
 };

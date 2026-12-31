@@ -17,6 +17,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Drawer } from "@/components/ui/drawer";
+import { MedicalDisclaimer, MemberAvatar } from "@/components/family";
 
 type SaludTab = "vacunas" | "crecimiento" | "ficha";
 
@@ -107,17 +108,30 @@ export function SaludPage({ embedded = false }: { embedded?: boolean }) {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-2">
-        {state.children.map((c) => (
-          <Button
-            key={c.id}
-            type="button"
-            variant={c.id === child?.id ? "default" : "outline"}
-            onClick={() => setSelectedId(c.id)}
-          >
-            {c.avatarEmoji} {c.name}
-          </Button>
-        ))}
+      <MedicalDisclaimer />
+
+      <div className="grid grid-cols-2 gap-2.5">
+        {state.children.map((c) => {
+          const active = c.id === child?.id;
+          const memberKey = c.id === "child-mariana" ? "mariana" : "baby";
+          return (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setSelectedId(c.id)}
+              className={`min-h-14 p-2.5 rounded-2xl border flex items-center gap-2.5 text-left transition ${
+                active
+                  ? "bg-[var(--brand-primary)] text-white border-[var(--brand-primary)] shadow-[var(--shadow-card)]"
+                  : "bg-[var(--surface-card)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--surface-soft)]"
+              }`}
+            >
+              <MemberAvatar member={memberKey} size="sm" />
+              <span className="font-display text-sm font-bold truncate">
+                {c.name}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {child && profile && (

@@ -28,6 +28,7 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { MedicalDisclaimer, PetAvatar } from "@/components/family";
 
 type PetTab = "alertas" | "timeline" | "pendientes" | "convivencia" | "entreno";
 
@@ -75,8 +76,8 @@ export function PetsPage({ embedded = false }: { embedded?: boolean }) {
               <PawPrint className="w-5 h-5 text-[#0369A1]" />
               Bienestar Animal
             </h1>
-            <p className="text-xs text-[#57534E] mt-0.5">
-              Historial clínico real, 16 pendientes, RCP 7 pasos y kit viajero.
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+              Historial clínico real, 16 pendientes, urgencia veterinaria y kit viajero.
             </p>
           </div>
           <Button
@@ -89,32 +90,40 @@ export function PetsPage({ embedded = false }: { embedded?: boolean }) {
         </div>
       )}
 
+      <MedicalDisclaimer />
+
       {/* Pet Selector */}
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-2 items-end">
         {state.pets.map((p) => {
           const active = p.id === pet?.id;
+          const petKey: "mara" | "arya" | "micaela" =
+            p.id === "pet-mara"
+              ? "mara"
+              : p.id === "pet-arya"
+                ? "arya"
+                : "micaela";
           return (
             <button
               key={p.id}
               type="button"
               onClick={() => setSelectedPetId(p.id)}
-              className={`min-h-16 p-3 rounded-2xl border text-left transition ${
+              className={`min-h-16 p-2.5 sm:p-3 rounded-2xl border text-left transition flex items-center gap-2.5 ${
                 active
-                  ? "bg-[#3E6B5C] text-white border-[#3E6B5C]"
-                  : "bg-white text-[#1F2A24] border-[#E7E2DA]"
+                  ? "bg-[var(--brand-primary)] text-white border-[var(--brand-primary)] shadow-[var(--shadow-card)]"
+                  : "bg-[var(--surface-card)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--surface-soft)]"
               }`}
             >
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold">{p.name}</span>
-                <span>{p.species === "dog" ? "🐶" : "🐱"}</span>
+              <PetAvatar pet={petKey} size="sm" proportional />
+              <div className="min-w-0">
+                <span className="text-sm font-bold block truncate">{p.name}</span>
+                <p
+                  className={`text-[11px] truncate ${
+                    active ? "text-white/85" : "text-[var(--text-secondary)]"
+                  }`}
+                >
+                  {calculatePetExactAge(p.birthDate).formatted}
+                </p>
               </div>
-              <p
-                className={`text-[11px] mt-0.5 ${
-                  active ? "text-white/85" : "text-[#536058]"
-                }`}
-              >
-                {calculatePetExactAge(p.birthDate).formatted}
-              </p>
             </button>
           );
         })}
@@ -244,8 +253,8 @@ export function PetsPage({ embedded = false }: { embedded?: boolean }) {
                 <Card className="border-[#F0C2B5] bg-[#FFF6F4]">
                   <CardContent className="space-y-2.5">
                     <details>
-                      <summary className="min-h-11 cursor-pointer text-sm font-bold text-[#8E2A17]">
-                        Protocolo RCP Canino (7 pasos · Emergencia Offline)
+                      <summary className="min-h-11 cursor-pointer text-sm font-bold text-[var(--status-danger)]">
+                        Activación de Urgencia Veterinaria (4 pasos · Offline)
                       </summary>
                       <ol className="mt-2 space-y-2 text-xs text-[#36423B]">
                         {CANINE_CPR_PROTOCOL.map((s) => (

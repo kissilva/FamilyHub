@@ -200,14 +200,19 @@ export function EmergencyDrawer({
           })}
         </div>
 
-        <details className="rounded-2xl bg-[#FFF6F4] border border-[#F0C2B5] p-3.5">
-          <summary className="min-h-11 cursor-pointer text-xs font-bold text-[#8E2A17] flex items-center justify-between">
-            <span>Protocolo RCP Canino (7 pasos · Offline)</span>
+        <div className="rounded-2xl bg-[var(--surface-soft)] border border-[var(--border-subtle)] px-3.5 py-2.5 text-[11px] text-[var(--text-secondary)]">
+          <strong className="text-[var(--text-primary)]">Aviso:</strong>{" "}
+          Registro familiar y líneas directas. No sustituye valoración pediátrica, médica ni veterinaria. Las fichas paso a paso de RCP/atragantamiento permanecen bloqueadas hasta validación presencial con pediatra/veterinario.
+        </div>
+
+        <details className="rounded-2xl bg-[var(--status-danger-soft)] border border-[#FECACA] p-3.5">
+          <summary className="min-h-11 cursor-pointer text-xs font-bold text-[var(--status-danger)] flex items-center justify-between">
+            <span>Activación de Urgencia Veterinaria (4 pasos · Offline)</span>
           </summary>
-          <ol className="mt-2.5 space-y-2 text-xs text-[#36423B]">
+          <ol className="mt-2.5 space-y-2 text-xs text-[var(--text-primary)]">
             {CANINE_CPR_PROTOCOL.map((item) => (
               <li key={item.step}>
-                <strong className="text-[#8E2A17]">
+                <strong className="text-[var(--status-danger)]">
                   {item.step}. {item.title}:
                 </strong>{" "}
                 {item.detail}

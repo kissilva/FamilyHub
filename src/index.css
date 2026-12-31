@@ -1,20 +1,75 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #fbf8f3;
+  /* =========================================================================
+     FAMILY HUB — PALETA OFICIAL (TOKENS GLOBALES)
+     Distribución: 50–60% beige/claros · 15–20% blanco · 10–15% salvia ·
+     5–10% rosa y durazno · 5% mango y café cálido
+     ========================================================================= */
+  --fh-rose: #f8c7d1;
+  --fh-rose-soft: #fdf2f5;
+  --fh-peach: #ffd4a6;
+  --fh-peach-soft: #fff4e8;
+  --fh-mango: #ffb347;
+  --fh-mango-soft: #fff6e5;
+  --fh-sage: #a8c5a2;
+  --fh-sage-deep: #4e6e4a; /* Derivado accesible WCAG AA (>=4.5:1) sobre blanco/crema */
+  --fh-sage-deep-hover: #3e593b;
+  --fh-sage-soft: #eef5ec;
+  --fh-cream: #f5e6d8;
+  --fh-cream-light: #faf4ee;
+  --fh-coffee: #8b5e3c;
+  --fh-coffee-soft: #f5ece4;
+  --fh-gray: #b9b9b9;
+  --fh-charcoal: #2d2d2d;
+
+  /* Tokens semánticos de superficie y texto */
+  --bg-canvas: var(--fh-cream-light);
   --bg-surface: #ffffff;
-  --bg-soft: #f3efe6;
-  --border-warm: #e6dfd3;
-  --text-primary: #292524;
-  --text-secondary: #57534e;
-  --brand-sage: #3f6258;
-  --brand-sage-soft: #eaf1ee;
-  --accent-childhood: #b45339;
-  --accent-childhood-soft: #fdf1ed;
-  --accent-care: #0369a1;
-  --accent-care-soft: #ebf5fb;
+  --surface-card: #ffffff;
+  --surface-soft: var(--fh-cream);
+  --surface-tint-peach: var(--fh-peach-soft);
+  --surface-tint-rose: var(--fh-rose-soft);
+  --surface-tint-sage: var(--fh-sage-soft);
+
+  --border-subtle: #e9dccf;
+  --border-warm: #e4d4c4;
+  --border-strong: var(--fh-gray);
+
+  --text-primary: var(--fh-charcoal);
+  --text-secondary: #5c534c;
+  --text-muted: #7a7068;
+  --text-brand: var(--fh-coffee);
+
+  /* Tokens de marca y estado */
+  --brand-primary: var(--fh-sage-deep);
+  --brand-primary-hover: var(--fh-sage-deep-hover);
+  --brand-sage: var(--fh-sage-deep);
+  --brand-sage-soft: var(--fh-sage-soft);
+  --brand-secondary: var(--fh-coffee);
+  --accent-childhood: var(--fh-coffee);
+  --accent-childhood-soft: var(--fh-peach-soft);
+  --accent-care: var(--fh-sage-deep);
+  --accent-care-soft: var(--fh-sage-soft);
+
+  --status-success: #4e6e4a;
+  --status-success-soft: #eef5ec;
+  --status-warning: #9a5b13;
+  --status-warning-soft: #fff6e5;
+  --status-danger: #b91c1c;
+  --status-danger-soft: #fef2f2;
   --clinical-red: #b91c1c;
   --clinical-red-soft: #fef2f2;
+
+  /* Radios y sombras suaves */
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 1.75rem;
+  --shadow-card: 0 2px 10px -2px rgba(45, 45, 45, 0.05),
+    0 1px 3px 0 rgba(139, 94, 60, 0.06);
+  --shadow-elevated: 0 10px 28px -8px rgba(45, 45, 45, 0.1),
+    0 2px 6px -2px rgba(139, 94, 60, 0.08);
 }
 
 html,
@@ -31,7 +86,8 @@ body,
 }
 
 .font-display {
-  font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Nunito Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.015em;
 }
 
 .font-clinical {

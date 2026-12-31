@@ -26,6 +26,7 @@ import { useDeviceContext } from "@/hooks/useDeviceContext";
 import type { ParentAuthor } from "@/types/family";
 import { cn } from "@/lib/utils";
 import { EmergencyDrawer } from "./EmergencyDrawer";
+import { FAMILY_ASSETS } from "@/styles/tokens";
 
 const MOBILE_TABS = [
   { href: "/", label: "Hoy", icon: Sun, match: ["/", "/rutinas"] },
@@ -84,19 +85,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-dvh flex bg-[#FBF8F3] text-[#292524]">
+    <div className="min-h-dvh flex bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Calm Desktop Sidebar (lg+) */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-[#E6DFD3] px-4 py-5 justify-between overflow-y-auto">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-[var(--surface-card)] border-r border-[var(--border-subtle)] px-4 py-5 justify-between overflow-y-auto">
         <div className="space-y-5">
           <Link to="/" className="flex items-center gap-3 px-2">
-            <div className="w-10 h-10 rounded-2xl bg-[#3F6258] text-white flex items-center justify-center font-display font-bold shadow-xs">
-              NF
-            </div>
+            <img
+              src={FAMILY_ASSETS.familyHero}
+              alt="Family Hub"
+              className="w-11 h-11 rounded-2xl object-cover border border-[var(--border-warm)] bg-[var(--surface-soft)] shadow-[var(--shadow-card)] shrink-0"
+            />
             <div>
-              <p className="font-display text-sm font-bold leading-tight text-[#292524]">
-                Núcleo Familiar
+              <p className="font-display text-sm font-bold leading-tight text-[var(--text-primary)]">
+                Family Hub
               </p>
-              <p className="text-xs text-[#57534E]">Andrés & Viviana</p>
+              <p className="text-xs text-[var(--fh-coffee)]">Andrés & Viviana</p>
             </div>
           </Link>
 
@@ -113,8 +116,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   className={cn(
                     "flex items-center gap-3 px-3.5 min-h-11 rounded-2xl text-sm font-semibold transition",
                     active
-                      ? "bg-[#EAF1EE] text-[#2F4B43]"
-                      : "text-[#57534E] hover:bg-[#F3EFE6] hover:text-[#292524]"
+                      ? "bg-[var(--surface-tint-sage)] text-[var(--brand-primary)]"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--surface-soft)] hover:text-[var(--text-primary)]"
                   )}
                 >
                   <Icon className="w-4 h-4 shrink-0" />

@@ -24,6 +24,7 @@ import { buildPetsClinicalPromptContext } from "@/lib/petContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { MedicalDisclaimer } from "@/components/family";
 
 const CONTEXTS: AdvisorContext[] = [
   "Mariana",
@@ -133,6 +134,8 @@ export function AdvisorPage() {
         </p>
       </div>
 
+      <MedicalDisclaimer />
+
       <div className="flex flex-wrap gap-2">
         {CONTEXTS.map((ctx) => (
           <Button
@@ -197,6 +200,14 @@ export function AdvisorPage() {
 
       {result && (
         <div className="space-y-3">
+          {result.sourceMode === "fallback" && (
+            <div className="rounded-2xl bg-[var(--status-warning-soft)] border border-[var(--fh-peach)] px-4 py-3 text-xs text-[var(--status-warning)]">
+              <strong>Modo sin conexión:</strong> el motor de IA no pudo analizar
+              tu mensaje específico. Esta es una guía general de referencia; ante
+              cualquier duda médica o urgencia, contacta directamente a un
+              profesional.
+            </div>
+          )}
           <Card>
             <CardContent className="space-y-2">
               <h2 className="text-xs font-bold uppercase tracking-wider text-[#3E6B5C] flex items-center gap-1.5">

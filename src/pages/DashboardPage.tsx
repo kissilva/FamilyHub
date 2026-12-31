@@ -30,6 +30,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Drawer } from "@/components/ui/drawer";
+import {
+  CharacterIllustration,
+  FamilyCalendar,
+  MemberAvatar,
+  PetAvatar,
+  SectionHeader,
+} from "@/components/family";
+import { FinancialOsCard } from "@/components/FinancialOsCard";
 
 type RoutineBlock = "Mañana" | "Día" | "Cierre";
 
@@ -110,56 +118,66 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* 1. Afirmación diaria + Accesos 1-Tap */}
-      <section className="rounded-2xl bg-[#3F6258] text-white p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#DCEAE4]">
-            Hola, {state.activeParent} ·{" "}
-            <span className="font-clinical">
-              {new Date().toLocaleDateString("es-CO", {
-                day: "numeric",
-                month: "short",
-              })}
-            </span>
-          </span>
-          <button
-            type="button"
-            onClick={() =>
-              setAffirmationIdx((i) => (i + 1) % DAILY_AFFIRMATIONS.length)
-            }
-            aria-label="Cambiar afirmación diaria"
-            className="min-h-11 px-3 rounded-2xl bg-white/15 hover:bg-white/25 text-xs font-semibold flex items-center gap-1.5 transition"
-          >
-            <RefreshCw className="w-3.5 h-3.5" /> Otra
-          </button>
-        </div>
+      {/* 1. Bienvenida Familiar con Ilustración Oficial + Afirmación */}
+      <section className="rounded-3xl bg-[var(--surface-soft)] border border-[var(--border-warm)] p-5 sm:p-6 shadow-[var(--shadow-card)]">
+        <div className="grid grid-cols-1 md:grid-cols-[1.35fr_1fr] gap-5 items-center">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--fh-coffee)]">
+                Hola, {state.activeParent} ·{" "}
+                <span className="font-clinical">
+                  {new Date().toLocaleDateString("es-CO", {
+                    day: "numeric",
+                    month: "short",
+                  })}
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setAffirmationIdx((i) => (i + 1) % DAILY_AFFIRMATIONS.length)
+                }
+                aria-label="Cambiar afirmación diaria"
+                className="min-h-11 px-3 rounded-2xl bg-white/80 hover:bg-white border border-[var(--border-subtle)] text-xs font-semibold text-[var(--fh-coffee)] flex items-center gap-1.5 transition"
+              >
+                <RefreshCw className="w-3.5 h-3.5" /> Otra
+              </button>
+            </div>
 
-        <h1 className="font-display text-xl sm:text-2xl font-bold leading-snug">
-          “{DAILY_AFFIRMATIONS[affirmationIdx]}”
-        </h1>
+            <h1 className="font-display text-xl sm:text-2xl font-bold leading-snug text-[var(--text-primary)]">
+              “{DAILY_AFFIRMATIONS[affirmationIdx]}”
+            </h1>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-          <Link
-            to="/rutinas?tab=protocolos"
-            className="min-h-11 flex items-center justify-center gap-2 bg-white text-[#2F4B43] font-semibold text-sm px-4 rounded-2xl shadow-xs active:scale-[0.98] transition"
-          >
-            <ShieldCheck className="w-4 h-4 text-[#B91C1C]" />
-            SOS 15s y Batallas
-          </Link>
-          <Link
-            to="/asesor"
-            className="min-h-11 flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 text-white border border-white/20 font-semibold text-sm px-4 rounded-2xl active:scale-[0.98] transition"
-          >
-            <Sparkles className="w-4 h-4" />
-            ¿Qué hago ahora? (IA)
-          </Link>
-          <Link
-            to="/hogar"
-            className="min-h-11 flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 text-white border border-white/20 font-semibold text-sm px-4 rounded-2xl active:scale-[0.98] transition"
-          >
-            <Home className="w-4 h-4" />
-            Hogar y Compras
-          </Link>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+              <Link
+                to="/rutinas?tab=protocolos"
+                className="min-h-11 flex items-center justify-center gap-2 bg-white text-[var(--text-primary)] border border-[var(--border-warm)] font-semibold text-xs sm:text-sm px-3.5 rounded-2xl shadow-2xs active:scale-[0.98] transition"
+              >
+                <ShieldCheck className="w-4 h-4 text-[var(--status-danger)]" />
+                SOS 15s y Batallas
+              </Link>
+              <Link
+                to="/asesor"
+                className="min-h-11 flex items-center justify-center gap-2 bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white font-semibold text-xs sm:text-sm px-3.5 rounded-2xl active:scale-[0.98] transition"
+              >
+                <Sparkles className="w-4 h-4" />
+                ¿Qué hago ahora?
+              </Link>
+              <Link
+                to="/hogar"
+                className="min-h-11 flex items-center justify-center gap-2 bg-[var(--fh-peach-soft)] hover:bg-[var(--fh-peach)]/50 text-[var(--fh-coffee)] border border-[var(--fh-peach)] font-semibold text-xs sm:text-sm px-3.5 rounded-2xl active:scale-[0.98] transition"
+              >
+                <Home className="w-4 h-4" />
+                Hogar y Compras
+              </Link>
+            </div>
+          </div>
+
+          <CharacterIllustration
+            character="family"
+            variant="hero"
+            className="bg-white/80"
+          />
         </div>
       </section>
 
@@ -353,26 +371,24 @@ export function DashboardPage() {
           <CardContent className="space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-12 h-12 rounded-2xl bg-[#FDF1ED] flex items-center justify-center text-2xl shrink-0">
-                  {mariana?.avatarEmoji || "🌻"}
-                </div>
+                <MemberAvatar member="mariana" size="md" />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-display text-base font-bold text-[#292524]">
+                    <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
                       {mariana?.name}
                     </h3>
                     <Badge variant="amber" className="font-clinical">
                       {marianaAge.formattedShort}
                     </Badge>
                   </div>
-                  <p className="text-xs text-[#57534E] font-clinical mt-0.5">
+                  <p className="text-xs text-[var(--text-secondary)] font-clinical mt-0.5">
                     {marianaAge.formattedFull}
                   </p>
                 </div>
               </div>
               <Link
                 to="/cuidados?view=salud"
-                className="min-h-11 px-3 rounded-2xl bg-[#EAF1EE] text-[#2F4B43] text-xs font-semibold flex items-center gap-1 shrink-0"
+                className="min-h-11 px-3 rounded-2xl bg-[var(--surface-tint-sage)] text-[var(--brand-primary)] text-xs font-semibold flex items-center gap-1 shrink-0"
               >
                 Salud PAI <ChevronRight className="w-3.5 h-3.5" />
               </Link>
@@ -388,16 +404,12 @@ export function DashboardPage() {
             <CardContent className="space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-12 h-12 rounded-2xl bg-[#EBF5FB] flex items-center justify-center text-2xl shrink-0">
-                    {secondBabyStatus.weekInfo?.emoji ||
-                      secondBaby.avatarEmoji ||
-                      "🌙"}
-                  </div>
+                  <MemberAvatar member="baby" size="md" />
                   <div className="min-w-0">
-                    <h3 className="font-display text-base font-bold text-[#292524] truncate">
+                    <h3 className="font-display text-base font-bold text-[var(--text-primary)] truncate">
                       {secondBaby.name}
                     </h3>
-                    <p className="text-xs text-[#0369A1] font-clinical font-medium">
+                    <p className="text-xs text-[var(--brand-primary)] font-clinical font-medium">
                       {secondBabyStatus.formattedStatus}
                     </p>
                   </div>
@@ -445,42 +457,77 @@ export function DashboardPage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
           {state.pets.map((pet) => {
             const petAge = calculatePetExactAge(pet.birthDate);
             const openPending = pet.pendingChecks.filter(
               (c) => !c.completed
             ).length;
             const hasUrgent = pet.activeAlerts.some((a) => a.urgentBanner);
+            const petKey: "mara" | "arya" | "micaela" =
+              pet.id === "pet-mara"
+                ? "mara"
+                : pet.id === "pet-arya"
+                  ? "arya"
+                  : "micaela";
             return (
               <Link
                 key={pet.id}
                 to="/cuidados?view=mascotas"
-                className={`bg-white rounded-2xl p-4 border transition hover:border-[#0369A1]/50 block ${
-                  hasUrgent ? "border-[#FECACA]" : "border-[#E6DFD3]"
+                className={`bg-[var(--surface-card)] rounded-3xl p-4 border shadow-[var(--shadow-card)] transition hover:border-[var(--brand-primary)]/50 block ${
+                  hasUrgent
+                    ? "border-[#FECACA]"
+                    : "border-[var(--border-subtle)]"
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-display text-sm font-bold text-[#292524]">
-                    {pet.name}
-                  </span>
-                  <Badge variant="neutral" className="font-clinical">
-                    {petAge.formatted}
-                  </Badge>
+                <div className="flex items-center gap-3">
+                  <PetAvatar pet={petKey} size="md" proportional />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display text-sm font-bold text-[var(--text-primary)]">
+                        {pet.name}
+                      </span>
+                      <Badge variant="neutral" className="font-clinical">
+                        {petAge.formatted}
+                      </Badge>
+                    </div>
+                    <p
+                      className={`mt-1.5 text-xs font-medium ${
+                        hasUrgent
+                          ? "text-[var(--status-danger)]"
+                          : "text-[var(--text-secondary)]"
+                      }`}
+                    >
+                      {hasUrgent
+                        ? `Alerta neurológica · ${openPending} pend.`
+                        : `${pet.weightDisplay} · ${openPending} pendientes`}
+                    </p>
+                  </div>
                 </div>
-                <p
-                  className={`mt-2 text-xs font-medium ${
-                    hasUrgent ? "text-[#B91C1C]" : "text-[#57534E]"
-                  }`}
-                >
-                  {hasUrgent
-                    ? `Alerta neurológica · ${openPending} pend.`
-                    : `${pet.weightDisplay} · ${openPending} pendientes`}
-                </p>
               </Link>
             );
           })}
         </div>
+      </section>
+
+      {/* 5b. Próximos eventos y resumen financiero familiar */}
+      <section className="space-y-4">
+        <SectionHeader
+          title="Próximos eventos y recordatorios"
+          subtitle="Agenda compartida de Andrés y Viviana"
+          icon="calendario"
+          action={
+            <Link
+              to="/hogar"
+              className="text-xs font-semibold text-[var(--brand-primary)] hover:underline"
+            >
+              Ver agenda
+            </Link>
+          }
+        />
+        <FamilyCalendar events={(state.homeOps?.sharedEvents ?? []).slice(0, 3)} />
+
+        <FinancialOsCard />
       </section>
 
       {/* 6. Accesos rápidos a Ruta Hijos y Habilidades */}

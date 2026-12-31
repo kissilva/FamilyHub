@@ -194,7 +194,7 @@ describe("Cálculos evolutivos y estado inicial", () => {
     expect(EMOTIONAL_REGULATION_CHANNELS.length).toBe(4);
     expect(SCREEN_WHITELIST.length).toBe(5);
     expect(SCREEN_ALERT_LIST.length).toBe(3);
-    expect(CANINE_CPR_PROTOCOL.length).toBe(7);
+    expect(CANINE_CPR_PROTOCOL.length).toBe(4);
     expect(PET_TRAVEL_EMERGENCY_KIT.length).toBe(10);
     expect(COUPLE_QUARTERLY_QUESTIONS.length).toBe(7);
     expect(normalized.homeOps?.chores.length).toBeGreaterThan(0);
